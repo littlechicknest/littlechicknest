@@ -5,7 +5,7 @@ import { useShopConfigState } from './useProducts'
 const DEFAULTS = {
   logo: 'img/logo.png', chick: 'img/chick.png',
   'hero-1': 'banners/hero-hoodie.webp', 'hero-2': 'banners/hero-cap.webp', 'hero-3': 'banners/hero-mug.webp',
-  'category-men': 'products/category-men.webp', 'category-women': 'products/category-women.webp',
+  'category-men': 'products/category-men.webp', 'category-women': 'products/category-women-pink.webp',
   'category-kids': 'products/category-kids.webp', 'category-accessories': 'products/category-accessories.webp',
   'story-1': 'banners/story-hoodie.webp', 'story-2': 'banners/story-cap.webp', 'story-3': 'banners/story-mug.webp',
   why: 'products/family-coop.webp', login: 'banners/login-hoodie.webp',
