@@ -4,7 +4,7 @@ import { useCart } from '../context/cart'
 import { useWishlist } from '../context/wishlist'
 import { useCurrency } from '../lib/currency'
 import { lookColor, priceLabel, productImages, type Look, type Product } from '../lib/shop'
-import { Img, Stars } from './ui'
+import { Img, Pic, Stars } from './ui'
 
 const NEW_DAYS = 21
 const LOADED_AT = Date.now()
@@ -33,11 +33,11 @@ export function ProductCard({ product, priority = false, color: asked, look }: {
         <Link to={to} tabIndex={-1} aria-hidden className="absolute inset-0">
           {imgs[0] ? (
             <>
-              <Img src={imgs[0]} alt="" fetchPriority={priority ? 'high' : undefined} loading={priority ? 'eager' : 'lazy'}
+              <Img src={imgs[0]} w={400} alt="" fetchPriority={priority ? 'high' : undefined} loading={priority ? 'eager' : 'lazy'}
                 className={`absolute inset-0 size-full object-cover transition-[transform,opacity] duration-700 ease-out group-hover:scale-[1.04] ${imgs[1] ? 'group-hover:opacity-0 group-hover:duration-300' : ''}`} />
               {/* the second picture has its own background, so a see-through picture never shows the first one behind it */}
               {imgs[1] && (
-                <img src={imgs[1]} alt="" loading="lazy" decoding="async"
+                <Pic src={imgs[1]} w={400} alt=""
                   className="absolute inset-0 size-full bg-paper object-cover opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
               )}
             </>

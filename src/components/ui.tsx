@@ -1,5 +1,6 @@
 import { Check, ChevronDown, ChevronRight, Info, Loader2, Minus, Plus, Star, X } from 'lucide-react'
-import { useEffect, useId, useLayoutEffect, useRef, useSyncExternalStore, type ReactNode } from 'react'
+import { useEffect, useId, useLayoutEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react'
+import { sized } from '../lib/shop'
 import { createPortal } from 'react-dom'
 import { Link, Navigate, useLocation } from 'react-router'
 import { useAuth } from '../context/auth'
@@ -203,9 +204,20 @@ export function Toaster() {
   )
 }
 
+type PicProps = React.ImgHTMLAttributes<HTMLImageElement> & { src: string; /** shown width in CSS pixels: loads a smaller copy (2x for sharp screens) */ w?: number }
+
+/** Lazy image. With `w`, loads a resized copy and falls back to the original if the resizing service fails. */
+export function Pic({ src, w, alt = '', ...rest }: PicProps) {
+  const [broken, setBroken] = useState<string | null>(null)
+  const small = w && broken !== src ? sized(src, w) : src
+  return <img loading="lazy" decoding="async" {...rest} alt={alt} src={small}
+    srcSet={small !== src ? `${small} 1x, ${sized(src, w! * 2)} 2x` : undefined}
+    onError={small !== src ? () => setBroken(src) : rest.onError} />
+}
+
 /** Lazy image on a soft placeholder colour, so empty space never looks broken while it loads. */
-export function Img({ src, alt, className = '', ...rest }: React.ImgHTMLAttributes<HTMLImageElement> & { src: string }) {
-  return <img src={src} alt={alt} loading="lazy" decoding="async" {...rest} className={`bg-cream-2 ${className}`} />
+export function Img({ className = '', ...rest }: PicProps) {
+  return <Pic {...rest} className={`bg-cream-2 ${className}`} />
 }
 
 /** Gate for signed-in routes. RLS is the real guard; this is UX. */

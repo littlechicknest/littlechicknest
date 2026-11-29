@@ -2,7 +2,7 @@ import { CheckCircle2, ChevronLeft, Clock, CreditCard, FlaskConical, Lock, Mail,
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router'
 import { AddressBlock, ItemRow, OrderProgress, TestBadge } from '../components/orders'
-import { Alert, Empty, Field, Spinner, useTitle } from '../components/ui'
+import { Alert, Empty, Field, Pic, Spinner, useTitle } from '../components/ui'
 import { useAuth } from '../context/auth'
 import { useCart } from '../context/cart'
 import type { Json, Tables } from '../lib/database.types'
@@ -157,7 +157,7 @@ export default function Checkout() {
             return (
               <li key={r.key} className="flex items-center gap-3 py-3">
                 <span className="relative size-16 shrink-0 rounded-lg border border-line bg-paper">
-                  {img && <img src={img} alt="" className="size-full rounded-lg object-cover" />}
+                  {img && <Pic src={img} w={64} className="size-full rounded-lg object-cover" />}
                   <span className="absolute -top-2 -right-2 grid size-5 place-items-center rounded-full bg-olive text-[10px] font-semibold text-white">{r.quantity}</span>
                 </span>
                 <span className="min-w-0 flex-1"><span className="block truncate text-sm font-medium">{r.product.title}</span><span className="text-xs text-muted">{[r.color, r.size].filter(Boolean).join(' · ')}</span></span>

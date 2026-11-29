@@ -287,6 +287,12 @@ export const asModels = (v: Json): Record<string, string> =>
 /** Only allow http(s) URLs into src/href attributes. */
 export const safeUrl = (u: string | null | undefined) => (u && /^https?:\/\//i.test(u) ? u : null)
 
+const RESIZABLE = /^https:\/\/[a-z0-9]+\.supabase\.co\/storage\/v1\/object\/public\//i
+/** A copy of a stored picture `w` pixels wide, made and cached by the free wsrv.nl image service (Supabase's own resizing needs a paid plan).
+ *  Other links come back unchanged. Never larger than the original. */
+export const sized = (u: string, w: number) =>
+  RESIZABLE.test(u) ? `https://wsrv.nl/?url=${encodeURIComponent(u)}&w=${w}&we&output=webp&q=80` : u
+
 /** Image source: full http(s) URLs, or a path to a file shipped with the site (e.g. "products/cap.webp"). */
 export const imgSrc = (u: string | null | undefined) =>
   safeUrl(u) ?? (u && /^[a-z0-9][\w\-/]*\.(webp|png|jpe?g|avif)$/i.test(u) ? import.meta.env.BASE_URL + u : null)

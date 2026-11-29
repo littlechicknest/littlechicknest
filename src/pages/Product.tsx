@@ -3,7 +3,7 @@ import { useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } 
 import { Link, useParams, useSearchParams } from 'react-router'
 import { ProductCarousel } from '../components/Carousel'
 import { Model3d } from '../components/Model3d'
-import { Accordion, Alert, Breadcrumbs, Field, Modal, QtyStepper, Spinner, Stars, useTitle } from '../components/ui'
+import { Accordion, Alert, Breadcrumbs, Field, Modal, Pic, QtyStepper, Spinner, Stars, useTitle } from '../components/ui'
 import { useAuth } from '../context/auth'
 import { useCart } from '../context/cart'
 import { useWishlist } from '../context/wishlist'
@@ -89,7 +89,7 @@ function Gallery({ images, alt, model, in3d, set3d }: { images: string[]; alt: s
             <div key={src} className="relative size-full shrink-0 snap-center overflow-hidden"
               onMouseMove={(e) => { const r = e.currentTarget.getBoundingClientRect(); setZoom(`${((e.clientX - r.left) / r.width) * 100}% ${((e.clientY - r.top) / r.height) * 100}%`) }}
               onMouseLeave={() => setZoom(null)}>
-              <img src={src} alt={n === 0 ? alt : `${alt}, view ${n + 1}`} loading={n === 0 ? 'eager' : 'lazy'} fetchPriority={n === 0 ? 'high' : undefined}
+              <Pic src={src} w={900} alt={n === 0 ? alt : `${alt}, view ${n + 1}`} loading={n === 0 ? 'eager' : 'lazy'} fetchPriority={n === 0 ? 'high' : undefined}
                 style={zoom && n === i ? { transformOrigin: zoom, transform: 'scale(1.8)' } : undefined}
                 className="size-full cursor-zoom-in object-cover transition-transform duration-200 ease-out" />
             </div>
@@ -117,7 +117,7 @@ function Gallery({ images, alt, model, in3d, set3d }: { images: string[]; alt: s
           {images.map((g, n) => (
             <button key={g} type="button" onClick={() => { set3d(false); requestAnimationFrame(() => go(n)) }} aria-label={`Show image ${n + 1}`} aria-current={!show3d && n === i}
               className={`size-20 overflow-hidden rounded-lg border-2 bg-paper transition ${!show3d && n === i ? 'border-orange' : 'border-transparent opacity-70 hover:opacity-100'}`}>
-              <img src={g} alt="" loading="lazy" className="size-full object-cover" />
+              <Pic src={g} w={80} className="size-full object-cover" />
             </button>
           ))}
           {model && (
@@ -271,7 +271,7 @@ function ProductView({ product }: { product: P }) {
                 {sizes.map((s) => (
                   <button key={s} type="button" onClick={() => { setSize(s); setNeedSize(false) }} aria-pressed={s === size}
                     className={`min-h-11 overflow-hidden rounded-md border text-sm ${variant?.by_option?.[s]?.[0] ? 'w-28 sm:w-32' : 'min-w-14 px-3'} font-medium transition ${s === size ? 'border-olive bg-olive text-white' : needSize ? 'border-red-300 bg-paper' : 'border-sand bg-paper hover:border-olive'}`}>
-                    {variant?.by_option?.[s]?.[0] && <img src={variant.by_option[s][0]} alt="" className="aspect-square w-full bg-cream-2 object-cover" />}
+                    {variant?.by_option?.[s]?.[0] && <Pic src={variant.by_option[s][0]} w={128} loading="eager" className="aspect-square w-full bg-cream-2 object-cover" />}
                     <span className="block py-2">{s}</span>
                   </button>
                 ))}

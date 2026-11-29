@@ -3,7 +3,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router'
 import { AccountShell } from './Account'
 import { AddressBlock, ItemRow, OrderProgress, StatusBadge, TestBadge } from '../components/orders'
-import { Alert, Empty, Spinner, toast, useTitle } from '../components/ui'
+import { Alert, Empty, Pic, Spinner, toast, useTitle } from '../components/ui'
 import { useCart } from '../context/cart'
 import type { Tables } from '../lib/database.types'
 import { asItems, deliveryWindow, formatDate, formatUsd, imgSrc, orderNumber, STATUS_HINT } from '../lib/shop'
@@ -78,7 +78,7 @@ export function Orders() {
                       <OrderProgress status={o.status} compact />
                       <div className="mt-4 flex items-center gap-3">
                         <span className="flex -space-x-2">
-                          {items.slice(0, 4).map((it, i) => { const img = imgSrc(it.image); return <span key={i} className="size-11 overflow-hidden rounded-full border-2 border-paper bg-cream-2">{img && <img src={img} alt="" className="size-full object-cover" loading="lazy" />}</span> })}
+                          {items.slice(0, 4).map((it, i) => { const img = imgSrc(it.image); return <span key={i} className="size-11 overflow-hidden rounded-full border-2 border-paper bg-cream-2">{img && <Pic src={img} w={44} className="size-full object-cover" />}</span> })}
                         </span>
                         <span className="truncate text-[13px] text-muted">{items.map((i) => i.title).join(', ')}</span>
                       </div>

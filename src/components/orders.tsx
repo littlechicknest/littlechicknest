@@ -2,6 +2,7 @@ import { Check, FlaskConical } from 'lucide-react'
 import { Link } from 'react-router'
 import { asAddress, countryName, formatUsd, imgSrc, ORDER_STEPS, sizeText, STATUS_LABEL, type OrderItem } from '../lib/shop'
 import type { Json } from '../lib/database.types'
+import { Pic } from './ui'
 
 export function StatusBadge({ status }: { status: string }) {
   const tone = ['cancelled', 'refunded'].includes(status) ? 'bg-red-50 text-red-800 ring-red-200'
@@ -47,7 +48,7 @@ export function ItemRow({ it, children }: { it: OrderItem; children?: React.Reac
   return (
     <li className="flex gap-4 py-4">
       <Link to={`/product/${it.product_id}`} tabIndex={-1} aria-hidden className="relative size-[72px] shrink-0 overflow-hidden rounded-lg border border-line bg-paper">
-        {img && <img src={img} alt="" className="size-full object-cover" loading="lazy" />}
+        {img && <Pic src={img} w={64} className="size-full object-cover" />}
       </Link>
       <div className="min-w-0 flex-1">
         <Link to={`/product/${it.product_id}`} className="font-medium hover:text-orange-2">{it.title}</Link>

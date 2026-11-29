@@ -5,7 +5,7 @@ import { useCart } from '../context/cart'
 import { useCurrency } from '../lib/currency'
 import { cheapestDelivery, formatMoney, priceOf, productImage, sizeText } from '../lib/shop'
 import { useProducts, useShopConfig } from '../lib/useProducts'
-import { QtyStepper, useOverlay } from './ui'
+import { Pic, QtyStepper, useOverlay } from './ui'
 
 /** Delivery is never free: it is priced by country at checkout. Shows where it starts. */
 export function DeliveryNote() {
@@ -71,7 +71,7 @@ export function CartDrawer() {
                   return (
                     <li key={r.key} className="flex gap-4 py-4">
                       <Link to={`/product/${r.product_id}`} onClick={close} tabIndex={-1} aria-hidden className="size-[84px] shrink-0 overflow-hidden rounded-lg border border-line bg-paper">
-                        {img && <img src={img} alt="" className="size-full object-cover" loading="lazy" />}
+                        {img && <Pic src={img} w={64} className="size-full object-cover" />}
                       </Link>
                       <div className="flex min-w-0 flex-1 flex-col">
                         <div className="flex items-start justify-between gap-2">
@@ -96,7 +96,7 @@ export function CartDrawer() {
                       const img = productImage(p)
                       return (
                         <li key={p.id} className="flex items-center gap-3">
-                          <span className="size-12 shrink-0 overflow-hidden rounded-md bg-paper">{img && <img src={img} alt="" className="size-full object-cover" loading="lazy" />}</span>
+                          <span className="size-12 shrink-0 overflow-hidden rounded-md bg-paper">{img && <Pic src={img} w={64} className="size-full object-cover" />}</span>
                           <span className="min-w-0 flex-1 text-sm"><span className="block truncate font-medium">{p.title}</span><span className="text-muted">{formatMoney(priceOf(p, p.variants[0]?.color))}</span></span>
                           <button type="button" onClick={() => add({ product_id: p.id, color: p.variants[0]?.color ?? null, size: null, quantity: 1 })}
                             className="rounded-full border border-olive/30 px-3 py-1 text-xs font-semibold text-olive uppercase hover:bg-olive hover:text-white">Add</button>

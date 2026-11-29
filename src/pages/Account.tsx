@@ -2,7 +2,7 @@ import { Eye, EyeOff, Heart, KeyRound, LayoutDashboard, LogOut, MapPin, Package,
 import { useEffect, useState, type FormEvent, type ReactNode } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router'
 import { AddressBlock, OrderProgress, StatusBadge, TestBadge } from '../components/orders'
-import { Alert, Breadcrumbs, Field, Spinner, toast, useTitle } from '../components/ui'
+import { Alert, Breadcrumbs, Field, Pic, Spinner, toast, useTitle } from '../components/ui'
 import { useAuth } from '../context/auth'
 import { useCart } from '../context/cart'
 import { useWishlist } from '../context/wishlist'
@@ -102,7 +102,7 @@ export function Account() {
               </div>
               <OrderProgress status={latest.status} compact />
               <div className="mt-4 flex -space-x-2">
-                {asItems(latest.items).slice(0, 5).map((it, i) => { const img = imgSrc(it.image); return <span key={i} className="size-10 overflow-hidden rounded-full border-2 border-paper bg-cream-2">{img && <img src={img} alt="" className="size-full object-cover" />}</span> })}
+                {asItems(latest.items).slice(0, 5).map((it, i) => { const img = imgSrc(it.image); return <span key={i} className="size-10 overflow-hidden rounded-full border-2 border-paper bg-cream-2">{img && <Pic src={img} w={40} className="size-full object-cover" />}</span> })}
               </div>
             </Link>
           )}

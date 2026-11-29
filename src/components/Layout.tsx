@@ -10,7 +10,7 @@ import { SiteImg } from '../lib/siteImages'
 import { supabase } from '../lib/supabase'
 import { useProducts, useRates, useShopConfig } from '../lib/useProducts'
 import { CartDrawer } from './CartDrawer'
-import { Toaster, useOverlay } from './ui'
+import { Pic, Toaster, useOverlay } from './ui'
 
 const YEAR = new Date().getFullYear()
 export const MAIN_SITE = 'https://littlechicknest.com'
@@ -159,7 +159,7 @@ function SearchDialog({ open, onClose }: { open: boolean; onClose: () => void })
               return (
                 <li key={p.id}>
                   <Link to={`/product/${p.id}${to ? `?${to}` : ''}`} onClick={onClose} className="flex items-center gap-4 rounded-lg px-2 py-2.5 hover:bg-cream">
-                    <span className="size-14 shrink-0 overflow-hidden rounded-md bg-cream-2">{img && <img src={img} alt="" className="size-full object-cover" />}</span>
+                    <span className="size-14 shrink-0 overflow-hidden rounded-md bg-cream-2">{img && <Pic src={img} w={56} loading="eager" className="size-full object-cover" />}</span>
                     <span className="min-w-0 flex-1"><span className="block truncate font-medium">{p.title}</span><span className="text-xs text-muted">{categoryLink(p.category, unisex, look).label}</span></span>
                     <span className="font-semibold text-olive">{priceLabel(p)}</span>
                   </Link>
