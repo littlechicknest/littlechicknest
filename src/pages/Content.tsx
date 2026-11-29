@@ -217,7 +217,11 @@ export function Privacy() {
         <li><strong>Gelato</strong>: our print partner, who receives your shipping details to make and send your order.</li>
         <li><strong>Couriers</strong>: to deliver your parcel.</li>
         <li><strong>Google</strong>: only if you choose "Continue with Google".</li>
+        <li><strong>GitHub Pages</strong>: hosts this website and, like any web host, receives your IP address and browser details when pages load.</li>
+        <li><strong>Cloudflare</strong>: runs the Turnstile security check on sign-in and contact forms.</li>
+        <li><strong>wsrv.nl</strong>: resizes product pictures so pages load faster; it receives your IP address when pictures load.</li>
       </ul>
+      <p>Fonts are served from our own site, so no data is sent to Google Fonts.</p>
       <p>Some providers may process data outside the UK/EEA under appropriate safeguards such as standard contractual clauses. We never sell your data.</p>
       <h2>How long we keep it</h2>
       <p>Account data is kept until you delete your account. Order records are kept for up to 6 years for tax and accounting purposes, then deleted. Contact messages are deleted when no longer needed.</p>
@@ -234,14 +238,23 @@ export function Privacy() {
 export function Cookies() {
   return (
     <LegalPage title="Cookie Policy">
-      <p>We keep it simple. This shop uses <strong>only strictly necessary storage</strong>. No advertising or analytics cookies are used.</p>
+      <p>We keep it simple. This shop uses <strong>only storage that is strictly necessary</strong> to run the shop and do what you ask. No advertising, analytics or tracking cookies are used, so we don't need to ask for your consent.</p>
       <h2>What we store on your device</h2>
       <ul>
         <li><strong>Sign-in session</strong> (local storage, set by Supabase): keeps you signed in.</li>
         <li><strong>Basket</strong> (local storage, <code>lcn-cart-v1</code>): remembers the items in your basket.</li>
         <li><strong>Wishlist</strong> (local storage, <code>lcn-wishlist-v1</code>): remembers the items you've saved.</li>
+        <li><strong>Currency</strong> (local storage, <code>lcn-currency</code>, <code>lcn-rates-v1</code>): remembers whether you chose $ or £, and the exchange rate used to show prices.</li>
+        <li><strong>Shop settings</strong> (local storage, <code>lcn-config-v2</code>): a copy of delivery prices and shop settings, so pages load faster.</li>
+        <li><strong>Payment in progress</strong> (local storage, <code>lcn-paying</code>): lets us empty your basket only once your payment is confirmed.</li>
+        <li><strong>Return page</strong> (session storage, <code>lcn-next</code>): brings you back to the page you were on after signing in. Cleared when you close the tab.</li>
         <li><strong>Cookie notice</strong> (local storage, <code>lcn-cookie-notice</code>): remembers that you've dismissed the notice.</li>
-        <li><strong>Stripe</strong>: when you check out on Stripe's secure page, Stripe sets cookies needed for payment and fraud prevention.</li>
+      </ul>
+      <h2>Third parties</h2>
+      <ul>
+        <li><strong>Cloudflare Turnstile</strong>: a security check on sign-in and contact forms that tells people from bots. It may store data on your device needed for that check. See <a href="https://www.cloudflare.com/privacypolicy/" target="_blank" rel="noopener noreferrer">Cloudflare's privacy policy</a>.</li>
+        <li><strong>Stripe</strong>: when you check out on Stripe's secure page, Stripe sets cookies needed for payment and fraud prevention. See <a href="https://stripe.com/privacy" target="_blank" rel="noopener noreferrer">Stripe's privacy policy</a>.</li>
+        <li><strong>Google</strong>: only if you choose "Continue with Google", Google's sign-in page may set its own cookies.</li>
       </ul>
       <h2>Managing storage</h2>
       <p>You can clear site data in your browser settings at any time. You'll be signed out and your basket will be emptied.</p>

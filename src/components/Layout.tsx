@@ -362,8 +362,8 @@ function CookieNotice() {
   return (
     <div role="region" aria-label="Cookie notice" className="fixed inset-x-3 bottom-3 z-50 mx-auto max-w-lg animate-fade-up rounded-xl border border-line bg-paper p-4 shadow-[var(--shadow-lift)] sm:flex sm:items-center sm:gap-4">
       <p className="text-sm text-ink/85">
-        We only use essential storage to keep you signed in and remember your basket. No tracking or ads.{' '}
-        <Link to="/cookie-policy" className="font-semibold text-orange-2 underline">Learn more</Link>
+        We only use essential storage, to keep you signed in and remember your basket and settings. No tracking, analytics or ad cookies.{' '}
+        <Link to="/cookie-policy" className="font-semibold text-orange-2 underline">Cookie Policy</Link>
       </p>
       <button type="button" onClick={dismiss} className="btn-dark mt-3 w-full shrink-0 sm:mt-0 sm:w-auto">Got it</button>
     </div>
