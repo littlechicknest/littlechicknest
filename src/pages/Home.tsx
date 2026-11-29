@@ -150,7 +150,7 @@ const WHY = [
 function Why() {
   return (
     <section aria-labelledby="why" className="my-8 grid grid-cols-1 items-center gap-8 overflow-hidden rounded-[1.25rem] border border-line bg-paper p-4 shadow-[var(--shadow-soft)] sm:p-6 lg:grid-cols-[minmax(0,1fr)_1.15fr]">
-      <SiteImg slot="why" alt="Little Chick Nest gift box with a cap, tee and mug" loading="lazy" className="aspect-[4/3] w-full rounded-xl object-cover" />
+      <SiteImg slot="why" alt="A mum and two children in Little Chick Nest tees, hoodie and cap by a chicken coop" loading="lazy" className="aspect-[4/3] w-full rounded-xl object-cover" />
       <div className="px-2 pb-4 lg:pr-6">
         <div className="flex items-center justify-between gap-4">
           <h2 id="why" className="text-2xl sm:text-3xl">Why families love our shop</h2>
