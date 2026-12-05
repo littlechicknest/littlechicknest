@@ -148,7 +148,7 @@ export default function Shop() {
   return (
     <>
       <PageHeader eyebrow={category ? 'Shop' : 'The collection'} title={category ? categoryLabel(category) : q ? `Results for “${q}”` : 'Shop all'}
-        crumbs={category ? [['Shop', '/shop'], [categoryLabel(category)]] : [['Shop']]}>
+        crumbs={category ? [['Shop all', '/shop'], [categoryLabel(category)]] : [['Shop all']]}>
         {category === 'Unisex' ? 'Hoodies, sweatshirts and tees for everyone. ' : category ? CATEGORY_INFO[category].blurb + '. ' : ''}Printed and embroidered to order, just for you.
       </PageHeader>
 

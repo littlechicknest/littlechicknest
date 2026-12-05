@@ -371,12 +371,15 @@ function CookieNotice() {
 }
 
 export default function Layout() {
-  const { pathname } = useLocation()
+  const { pathname, search: query } = useLocation()
   const [menu, setMenu] = useState(false)
   const [search, setSearch] = useState(false)
+  const { setOpen: setCartOpen } = useCart()
   const closeMenu = useCallback(() => setMenu(false), [])
   const closeSearch = useCallback(() => setSearch(false), [])
   useEffect(() => { window.scrollTo(0, 0) }, [pathname])
+  // any page change (a link inside an overlay, the browser's Back button) closes the menu, search and basket
+  useEffect(() => { setMenu(false); setSearch(false); setCartOpen(false) }, [pathname, query, setCartOpen])
   // "/" opens search, like most shops
   useEffect(() => {
     const on = (e: KeyboardEvent) => {

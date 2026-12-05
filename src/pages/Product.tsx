@@ -8,7 +8,7 @@ import { useAuth } from '../context/auth'
 import { useCart } from '../context/cart'
 import { useWishlist } from '../context/wishlist'
 import { useCurrency } from '../lib/currency'
-import { asLook, categoryLink, cheapestDelivery, deliveryWindow, formatDate, formatMoney, hasLooks, LOOKS, modelLink, priceLabel, priceOf, productImages, showUnisex, type Look, type Product as P } from '../lib/shop'
+import { asLook, categoryLink, cheapestDelivery, deliveryWindow, formatDate, formatMoney, LOOKS, looksOf, modelLink, priceLabel, priceOf, productImages, showUnisex, startLook, type Look, type Product as P } from '../lib/shop'
 import { supabase } from '../lib/supabase'
 import { useProducts, useShopConfig } from '../lib/useProducts'
 import NotFound from './NotFound'
@@ -179,8 +179,8 @@ function ProductView({ product }: { product: P }) {
   const [guide, setGuide] = useState(false)
   const [showBar, setShowBar] = useState(false)
   const buyRef = useRef<HTMLDivElement>(null)
-  const looks = hasLooks(product)
-  const [look, setLook] = useState<Look | undefined>(() => (looks ? asLook(params.get('look')) : undefined))
+  const looks = looksOf(product)
+  const [look, setLook] = useState<Look | undefined>(() => startLook(product, color, asLook(params.get('look'))))
   const cat = categoryLink(product.category, showUnisex(cfg), look)
   const images = useMemo(() => productImages(product, color, size, look), [product, color, size, look])
   const model = modelLink(product, color)
@@ -204,6 +204,8 @@ function ProductView({ product }: { product: P }) {
 
   const pickColor = (c: string) => {
     setColor(c)
+    // stay on a man / woman: switch to the other one only if this colour has no pictures of the current one
+    if (look && !product.variants.find((v) => v.color === c)?.[look]?.length) setLook(startLook(product, c))
     // keep the chosen size only if the new colour offers it
     if (size && !product.variants.find((v) => v.color === c)?.sizes.includes(size)) setSize(null)
   }
@@ -222,12 +224,12 @@ function ProductView({ product }: { product: P }) {
       <Breadcrumbs items={[[cat.label, cat.to], [product.title]]} />
       <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] lg:gap-14">
         <div>
-          {looks && (
+          {looks.length > 1 && (
             <div role="group" aria-label="See it worn by" className="mb-3 flex items-center gap-2 text-[13px]">
               <span className="text-muted">See it on</span>
-              {([[undefined, 'Everyone'], ...Object.entries(LOOKS)] as [Look | undefined, string][]).map(([k, label]) => (
-                <button key={label} type="button" onClick={() => { setLook(k); set3d(false) }} aria-pressed={look === k}
-                  className={`rounded-full border px-3.5 py-1.5 font-semibold transition ${look === k ? 'border-olive bg-olive text-white' : 'border-sand bg-paper text-olive hover:border-olive'}`}>{label}</button>
+              {looks.map((k) => (
+                <button key={k} type="button" onClick={() => { setLook(k); set3d(false) }} aria-pressed={look === k}
+                  className={`rounded-full border px-3.5 py-1.5 font-semibold transition ${look === k ? 'border-olive bg-olive text-white' : 'border-sand bg-paper text-olive hover:border-olive'}`}>{LOOKS[k]}</button>
               ))}
             </div>
           )}

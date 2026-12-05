@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { addBusinessDays, asVariants, asZones, cheapestDelivery, categoryLabel, categoryLink, colorFamily, DEFAULT_CONFIG, imgSrc, inCategory, lookColor, lookInSearch, matchesSearch, matchVariant, modelLink, priceLabel, priceOf, productImages, safeUrl, searchFor, shippingCost, sizeText, wantedColors } from './shop'
+import { addBusinessDays, asVariants, asZones, cheapestDelivery, categoryLabel, categoryLink, colorFamily, DEFAULT_CONFIG, imgSrc, inCategory, lookColor, lookInSearch, looksOf, matchesSearch, matchVariant, modelLink, priceLabel, priceOf, productImages, safeUrl, searchFor, shippingCost, sizeText, startLook, wantedColors } from './shop'
 
 describe('colours', () => {
   const p = { title: 'Hoodie', description: '', category: 'Men', images: [], variants: [
@@ -94,6 +94,16 @@ describe('Unisex pictures on men / women', () => {
   it('falls back to every picture when the colour has none of people, or the product is not Unisex', () => {
     expect(productImages(p, 'Red', null, 'men')).toEqual(['https://x/red.webp'])
     expect(productImages({ ...p, category: 'Men' }, 'Black', null, 'women')).toEqual(v.images)
+  })
+  it('product pages always open on a man or a woman (no mixed "everyone" view)', () => {
+    const womenOnly = { ...p, variants: [{ ...v, men: [] }, p.variants[1]] }
+    expect(looksOf(p)).toEqual(['men', 'women'])
+    expect(looksOf(womenOnly)).toEqual(['women'])
+    expect(looksOf({ ...p, category: 'Men' })).toEqual([])
+    expect(startLook(p, 'Black', 'women')).toBe('women')
+    expect(startLook(p, 'Black')).toBe('men')
+    expect(startLook(womenOnly, 'Black', 'men')).toBe('women')
+    expect(startLook({ ...p, category: 'Men' }, 'Black', 'men')).toBeUndefined()
   })
   it('cards on men / women open in a colour that has those pictures', () => {
     expect(lookColor({ ...p, variants: [p.variants[1], v] }, 'men')).toBe('Black')

@@ -189,9 +189,17 @@ export const sizeText = (s: string) => (/^[\w-]{1,7}$/.test(s) ? `Size ${s}` : s
 
 export const asItems = (v: Json): OrderItem[] => (Array.isArray(v) ? (v as unknown as OrderItem[]) : [])
 
-/** True when a Unisex product has pictures of men or women to choose between. */
-export const hasLooks = (p: Pick<Product, 'category' | 'variants'>) =>
-  p.category === 'Unisex' && p.variants.some((v) => v.men?.length || v.women?.length)
+/** Whose pictures a Unisex product has (men, women, or both); empty for every other product. */
+export const looksOf = (p: Pick<Product, 'category' | 'variants'>): Look[] =>
+  p.category === 'Unisex' ? (Object.keys(LOOKS) as Look[]).filter((k) => p.variants.some((v) => v[k]?.length)) : []
+
+/** The look a Unisex product page opens on: the one asked for, else one the chosen colour has pictures for, else the first it has. */
+export const startLook = (p: Pick<Product, 'category' | 'variants'>, color?: string | null, asked?: Look): Look | undefined => {
+  const looks = looksOf(p)
+  if (asked && looks.includes(asked)) return asked
+  const v = p.variants.find((x) => x.color === color)
+  return looks.find((k) => v?.[k]?.length) ?? looks[0]
+}
 
 /** The first colour of a Unisex product with pictures of a man (or a woman), so its card shows one of those and not Gelato's plain mockup. */
 export const lookColor = (p: Pick<Product, 'category' | 'variants'>, look?: Look) =>
