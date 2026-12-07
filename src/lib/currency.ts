@@ -10,7 +10,12 @@ const RATES_KEY = 'lcn-rates-v1'
 const read = (k: string) => { try { return localStorage.getItem(k) } catch { return null } }
 const write = (k: string, v: string) => { try { localStorage.setItem(k, v) } catch { /* storage blocked */ } }
 
-let chosen: Currency = read(KEY) === 'GBP' ? 'GBP' : 'USD'
+// No saved choice yet: pounds for everyone (UK shop), dollars only for visitors in the Americas.
+const guess = (): Currency => {
+  try { return Intl.DateTimeFormat().resolvedOptions().timeZone?.startsWith('America/') ? 'USD' : 'GBP' } catch { return 'GBP' }
+}
+const saved = read(KEY)
+let chosen: Currency = saved === 'GBP' || saved === 'USD' ? saved : guess()
 /** USD per 1 unit of each currency, e.g. { GBP: 1.41 } */
 let rates: Partial<Record<Currency, number>> = (() => { try { return JSON.parse(read(RATES_KEY) ?? '{}') ?? {} } catch { return {} } })()
 
