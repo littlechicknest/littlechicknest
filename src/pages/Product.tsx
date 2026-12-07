@@ -31,7 +31,7 @@ export default function Product() {
     .sort((a, b) => Number(b.is_featured) - Number(a.is_featured)).slice(0, 8)
   return (
     <>
-      <ProductView key={product.id} product={product} />
+      <ProductView key={`${product.id}?${params.toString()}`} product={product} />
       {related.length > 0 && (
         <div className="container-x">
           <ProductCarousel id="related" title="You may also like" subtitle={`More from ${cat.label.toLowerCase()}`} products={related} autoplay={false} look={asLook(params.get('look'))}

@@ -46,6 +46,12 @@ export function CartProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     try { localStorage.setItem(STORAGE_KEY, JSON.stringify(lines)) } catch { /* storage blocked */ }
   }, [lines])
+  // keep tabs in sync, so one tab never overwrites what another added
+  useEffect(() => {
+    const on = (e: StorageEvent) => { if (e.key === STORAGE_KEY || e.key === null) setLines(readStored()) }
+    window.addEventListener('storage', on)
+    return () => window.removeEventListener('storage', on)
+  }, [])
 
   // lines whose product or option is no longer sold silently drop out once the catalog has loaded
   const rows = useMemo(() => {

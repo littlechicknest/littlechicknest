@@ -218,7 +218,7 @@ export function Privacy() {
         <li><strong>Couriers</strong>: to deliver your parcel.</li>
         <li><strong>Google</strong>: only if you choose "Continue with Google".</li>
         <li><strong>GitHub Pages</strong>: hosts this website and, like any web host, receives your IP address and browser details when pages load.</li>
-        <li><strong>Cloudflare</strong>: runs the Turnstile security check on sign-in and contact forms.</li>
+        <li><strong>Cloudflare</strong>: runs the Turnstile security check on sign-in.</li>
         <li><strong>wsrv.nl</strong>: resizes product pictures so pages load faster; it receives your IP address when pictures load.</li>
       </ul>
       <p>Fonts are served from our own site, so no data is sent to Google Fonts.</p>
@@ -252,7 +252,7 @@ export function Cookies() {
       </ul>
       <h2>Third parties</h2>
       <ul>
-        <li><strong>Cloudflare Turnstile</strong>: a security check on sign-in and contact forms that tells people from bots. It may store data on your device needed for that check. See <a href="https://www.cloudflare.com/privacypolicy/" target="_blank" rel="noopener noreferrer">Cloudflare's privacy policy</a>.</li>
+        <li><strong>Cloudflare Turnstile</strong>: a security check on sign-in that tells people from bots. It may store data on your device needed for that check. See <a href="https://www.cloudflare.com/privacypolicy/" target="_blank" rel="noopener noreferrer">Cloudflare's privacy policy</a>.</li>
         <li><strong>Stripe</strong>: when you check out on Stripe's secure page, Stripe sets cookies needed for payment and fraud prevention. See <a href="https://stripe.com/privacy" target="_blank" rel="noopener noreferrer">Stripe's privacy policy</a>.</li>
         <li><strong>Google</strong>: only if you choose "Continue with Google", Google's sign-in page may set its own cookies.</li>
       </ul>

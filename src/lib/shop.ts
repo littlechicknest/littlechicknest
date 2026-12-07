@@ -31,10 +31,10 @@ export const categoryLink = (category: string, showUnisex: boolean, look?: Look)
     : look ? { label: categoryLabel(LOOKS[look]), to: `/shop?category=${LOOKS[look]}` }
     : { label: "Men's & Women's", to: '/shop' }
 
-const LOOK_WORDS: Record<string, Look> = {
+const LOOK_WORDS: Record<string, Look> = Object.assign(Object.create(null), {
   men: 'men', man: 'men', mens: 'men', "men's": 'men', male: 'men', males: 'men', gents: 'men',
   women: 'women', woman: 'women', womens: 'women', "women's": 'women', female: 'women', females: 'women', ladies: 'women', lady: 'women',
-}
+})
 /** "hoodie male" -> { look: 'men', rest: 'hoodie' }: a man / woman word in the search chooses whose pictures to show instead of being matched as text. */
 export const lookInSearch = (query: string): { look?: Look; rest: string } => {
   const words = query.trim().split(/\s+/).filter(Boolean)

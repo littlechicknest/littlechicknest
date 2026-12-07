@@ -39,7 +39,7 @@ function Steps({ at }: { at: number }) {
 
 export default function Checkout() {
   useTitle('Checkout')
-  const { session, profile, refreshProfile, loading: authLoading } = useAuth()
+  const { session, profile, profileFailed, refreshProfile, loading: authLoading } = useAuth()
   const { rows, catalog, subtotal, clear, setOpen } = useCart()
   // remembered settings could carry an old payment mode or prices: checkout waits for fresh ones
   const { cfg: anyCfg, fresh, failed: cfgFailed } = useShopConfigState()
@@ -109,7 +109,7 @@ export default function Checkout() {
     if (!cfg || noDelivery) return
     setBusy(true)
     const clean = Object.fromEntries(Object.entries(addr).map(([k, v]) => [k, v.trim()])) as Address
-    if (save) {
+    if (save && !profileFailed) {
       const { error: saveErr } = await supabase.from('profiles').update({ default_address: clean as unknown as Json, phone: clean.phone || null }).eq('id', session!.user.id)
       if (saveErr) { setBusy(false); return setError('We couldn’t save your default address. Untick “Save as my default address” to continue, or try again.') }
       void refreshProfile()
@@ -203,6 +203,7 @@ export default function Checkout() {
             </div>
           ) : (
             <form ref={formRef} onSubmit={submit} noValidate className="space-y-6">
+              <fieldset disabled={busy} className="contents space-y-6">
               <section className="card p-5 sm:p-6" aria-labelledby="h-contact">
                 <h2 id="h-contact" className="mb-4 flex items-center gap-2 text-lg"><span className="grid size-7 place-items-center rounded-full bg-olive font-sans text-xs text-white">1</span> Contact</h2>
                 <div className="grid gap-4 sm:grid-cols-2">
@@ -271,6 +272,7 @@ export default function Checkout() {
               </button>
               {!cfg && <p className="mt-2 text-center text-[13px] text-muted" role="status">{cfgFailed ? 'We couldn’t load delivery prices. Please refresh the page.' : 'Loading delivery prices…'}</p>}
               <p className="text-center text-xs text-muted">By placing your order you agree to our <Link to="/terms" className="underline">Terms</Link> and <Link to="/privacy-policy" className="underline">Privacy Policy</Link>.</p>
+              </fieldset>
             </form>
           )}
         </div>

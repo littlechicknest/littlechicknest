@@ -55,6 +55,7 @@ export default function Login() {
       // (an unknown email is not an error, so this never reveals whether an account exists)
       setMsg(error?.status === 429
         ? { tone: 'error', text: TOO_MANY }
+        : error?.code === 'captcha_failed' ? { tone: 'error', text: 'The security check failed. Please try again.' }
         : error && (error.status ?? 500) >= 500 ? { tone: 'error', text: 'We couldn’t send the reset email just now. Please try again in a moment.' }
         : { tone: 'success', text: 'If an account exists for that email, a reset link is on its way.' })
     }
