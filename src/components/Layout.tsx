@@ -6,6 +6,7 @@ import { useCart } from '../context/cart'
 import { useWishlist } from '../context/wishlist'
 import { CURRENCIES, setCurrency, useCurrency, type Currency } from '../lib/currency'
 import { categoryLink, cheapestDelivery, formatMoney, lookColor, matchVariant, priceLabel, productImage, searchFor, showUnisex, wantedColors } from '../lib/shop'
+import { adConsent, setAdConsent, track } from '../lib/pixel'
 import { SiteImg } from '../lib/siteImages'
 import { supabase } from '../lib/supabase'
 import { useProducts, useRates, useShopConfig } from '../lib/useProducts'
@@ -349,23 +350,26 @@ function Footer() {
   )
 }
 
-const COOKIE_KEY = 'lcn-cookie-notice'
+// asks for ad-cookie consent (Meta Pixel); reopened by the "lcn-cookie-settings" event (Cookie Policy page)
 function CookieNotice() {
-  const [show, setShow] = useState(() => {
-    try { return localStorage.getItem(COOKIE_KEY) !== '1' } catch { return false }
-  })
+  const [show, setShow] = useState(() => adConsent() === null)
+  useEffect(() => {
+    const open = () => setShow(true)
+    window.addEventListener('lcn-cookie-settings', open)
+    return () => window.removeEventListener('lcn-cookie-settings', open)
+  }, [])
   if (!show) return null
-  const dismiss = () => {
-    try { localStorage.setItem(COOKIE_KEY, '1') } catch { /* ignore */ }
-    setShow(false)
-  }
+  const choose = (yes: boolean) => { setAdConsent(yes); setShow(false) }
   return (
-    <div role="region" aria-label="Cookie notice" className="fixed inset-x-3 bottom-3 z-50 mx-auto max-w-lg animate-fade-up rounded-xl border border-line bg-paper p-4 shadow-[var(--shadow-lift)] sm:flex sm:items-center sm:gap-4">
+    <div role="region" aria-label="Cookie choices" className="fixed inset-x-3 bottom-3 z-50 mx-auto max-w-lg animate-fade-up rounded-xl border border-line bg-paper p-4 shadow-[var(--shadow-lift)]">
       <p className="text-sm text-ink/85">
-        We only use essential storage, to keep you signed in and remember your basket and settings. No tracking, analytics or ad cookies.{' '}
+        We use essential storage to run the shop. With your OK, we also use Meta (Facebook) ad cookies to measure our ads and show you relevant ones.{' '}
         <Link to="/cookie-policy" className="font-semibold text-orange-2 underline">Cookie Policy</Link>
       </p>
-      <button type="button" onClick={dismiss} className="btn-dark mt-3 w-full shrink-0 sm:mt-0 sm:w-auto">Got it</button>
+      <div className="mt-3 flex gap-2">
+        <button type="button" onClick={() => choose(false)} className="btn-ghost flex-1">Reject</button>
+        <button type="button" onClick={() => choose(true)} className="btn-dark flex-1">Accept</button>
+      </div>
     </div>
   )
 }
@@ -377,7 +381,7 @@ export default function Layout() {
   const { setOpen: setCartOpen } = useCart()
   const closeMenu = useCallback(() => setMenu(false), [])
   const closeSearch = useCallback(() => setSearch(false), [])
-  useEffect(() => { window.scrollTo(0, 0) }, [pathname])
+  useEffect(() => { window.scrollTo(0, 0); track('PageView') }, [pathname])
   // any page change (a link inside an overlay, the browser's Back button) closes the menu, search and basket
   useEffect(() => { setMenu(false); setSearch(false); setCartOpen(false) }, [pathname, query, setCartOpen])
   // "/" opens search, like most shops

@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { useProducts } from '../lib/useProducts'
+import { track } from '../lib/pixel'
 import { priceOf, type Product } from '../lib/shop'
 
 /** Cart keeps only keys + quantity; prices always come from the live catalog. */
@@ -74,6 +75,8 @@ export function CartProvider({ children }: { children: ReactNode }) {
     open,
     setOpen,
     add: (line) => {
+      const p = products?.find((x) => x.id === line.product_id)
+      track('AddToCart', { content_ids: [line.product_id], content_type: 'product', contents: [{ id: line.product_id, quantity: line.quantity }], ...(p && { value: priceOf(p, line.color, line.size) * line.quantity, currency: 'USD' }) })
       setLines((prev) => {
         const k = lineKey(line)
         const hit = prev.find((l) => lineKey(l) === k)

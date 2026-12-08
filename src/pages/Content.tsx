@@ -220,6 +220,7 @@ export function Privacy() {
         <li><strong>GitHub Pages</strong>: hosts this website and, like any web host, receives your IP address and browser details when pages load.</li>
         <li><strong>Cloudflare</strong>: runs the Turnstile security check on sign-in.</li>
         <li><strong>wsrv.nl</strong>: resizes product pictures so pages load faster; it receives your IP address when pictures load.</li>
+        <li><strong>Meta (Facebook)</strong>: only if you accept ad cookies, the Meta Pixel shares the pages you view, basket additions and purchases (with your IP address and browser details) to measure and target our ads (consent; you can withdraw it any time on our Cookie Policy page).</li>
       </ul>
       <p>Fonts are served from our own site, so no data is sent to Google Fonts.</p>
       <p>Some providers may process data outside the UK/EEA under appropriate safeguards such as standard contractual clauses. We never sell your data.</p>
@@ -238,7 +239,7 @@ export function Privacy() {
 export function Cookies() {
   return (
     <LegalPage title="Cookie Policy">
-      <p>We keep it simple. This shop uses <strong>only storage that is strictly necessary</strong> to run the shop and do what you ask. No advertising, analytics or tracking cookies are used, so we don't need to ask for your consent.</p>
+      <p>We keep it simple. This shop uses storage that is <strong>strictly necessary</strong> to run the shop and do what you ask. Only if you click <strong>Accept</strong> on our cookie banner do we also use <strong>Meta (Facebook) advertising cookies</strong>. If you reject them, or don't choose, none are set.</p>
       <h2>What we store on your device</h2>
       <ul>
         <li><strong>Sign-in session</strong> (local storage, set by Supabase): keeps you signed in.</li>
@@ -248,7 +249,7 @@ export function Cookies() {
         <li><strong>Shop settings</strong> (local storage, <code>lcn-config-v2</code>): a copy of delivery prices and shop settings, so pages load faster.</li>
         <li><strong>Payment in progress</strong> (local storage, <code>lcn-paying</code>): lets us empty your basket only once your payment is confirmed.</li>
         <li><strong>Return page</strong> (session storage, <code>lcn-next</code>): brings you back to the page you were on after signing in. Cleared when you close the tab.</li>
-        <li><strong>Cookie notice</strong> (local storage, <code>lcn-cookie-notice</code>): remembers that you've dismissed the notice.</li>
+        <li><strong>Cookie choice</strong> (local storage, <code>lcn-ads-consent</code>): remembers whether you accepted or rejected ad cookies.</li>
       </ul>
       <h2>Third parties</h2>
       <ul>
@@ -256,6 +257,12 @@ export function Cookies() {
         <li><strong>Stripe</strong>: when you check out on Stripe's secure page, Stripe sets cookies needed for payment and fraud prevention. See <a href="https://stripe.com/privacy" target="_blank" rel="noopener noreferrer">Stripe's privacy policy</a>.</li>
         <li><strong>Google</strong>: only if you choose "Continue with Google", Google's sign-in page may set its own cookies.</li>
       </ul>
+      <h2>Advertising cookies (only with your consent)</h2>
+      <ul>
+        <li><strong>Meta Pixel</strong> (cookies <code>_fbp</code>, <code>_fbc</code>, set by Meta Platforms Ireland Ltd): tells Meta which pages you view, what you add to your basket, and when you buy, so we can measure our Facebook and Instagram ads and show them to people likely to be interested. Kept for up to 90 days. See <a href="https://www.facebook.com/privacy/policy/" target="_blank" rel="noopener noreferrer">Meta's privacy policy</a>.</li>
+      </ul>
+      <p>If you accepted ad cookies on our main site (littlechicknest.com), that choice also applies here.</p>
+      <p><button type="button" className="btn-ghost" onClick={() => window.dispatchEvent(new Event('lcn-cookie-settings'))}>Change my cookie choice</button></p>
       <h2>Managing storage</h2>
       <p>You can clear site data in your browser settings at any time. You'll be signed out and your basket will be emptied.</p>
     </LegalPage>

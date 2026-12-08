@@ -1,5 +1,6 @@
 import { CheckCircle2, ChevronLeft, Clock, CreditCard, FlaskConical, Lock, Mail, Package, ShieldCheck, Truck } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
+import { track } from '../lib/pixel'
 import { Link, useNavigate, useSearchParams } from 'react-router'
 import { AddressBlock, ItemRow, OrderProgress, TestBadge } from '../components/orders'
 import { Alert, Empty, Field, Pic, Spinner, useTitle } from '../components/ui'
@@ -123,6 +124,7 @@ export default function Checkout() {
       navigate(`/checkout/success?order=${data}`, { replace: true })
       return
     }
+    track('InitiateCheckout', { content_ids: rows.map((r) => r.product_id), content_type: 'product', num_items: rows.reduce((n, r) => n + r.quantity, 0), value: total, currency: 'USD' })
     const { data, error } = await supabase.functions.invoke<{ url: string }>('create-checkout-session', { body: { items, address: clean, shipping_method: method } })
     if (error || !data?.url) { setBusy(false); return setError(error ? await functionError(error) : 'Could not start checkout.') }
     // only ever leave the site for Stripe's hosted checkout
@@ -296,9 +298,12 @@ export function CheckoutSuccess() {
   useEffect(() => {
     if (!confirmed) return
     try {
-      if (localStorage.getItem(PAYING_KEY)) { localStorage.removeItem(PAYING_KEY); clear() }
+      if (localStorage.getItem(PAYING_KEY)) {
+        localStorage.removeItem(PAYING_KEY); clear()
+        track('Purchase', { value: Number(order.total_amount), currency: 'USD', content_type: 'product' }, order.id) // once, in the browser that paid
+      }
     } catch { /* storage blocked */ }
-  }, [confirmed, clear])
+  }, [confirmed, clear, order])
   useEffect(() => {
     if (!id || !/^[0-9a-f-]{36}$/i.test(id)) { setOrder(null); return }
     setOrder(undefined)

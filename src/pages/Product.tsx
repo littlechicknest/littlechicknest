@@ -1,5 +1,6 @@
 import { Box, ChevronLeft, ChevronRight, Heart, Images, RotateCcw, Ruler, ShieldCheck, ShoppingBag, Truck } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react'
+import { track } from '../lib/pixel'
 import { Link, useParams, useSearchParams } from 'react-router'
 import { ProductCarousel } from '../components/Carousel'
 import { Model3d } from '../components/Model3d'
@@ -166,6 +167,7 @@ function SizeGuide({ sizes, tables: raw }: { sizes: string[]; tables: string[][]
 
 function ProductView({ product }: { product: P }) {
   const { add } = useCart()
+  useEffect(() => { track('ViewContent', { content_ids: [product.id], content_type: 'product', content_name: product.title }) }, [product.id, product.title])
   const { has, toggle } = useWishlist()
   const cfg = useShopConfig()
   useCurrency()
