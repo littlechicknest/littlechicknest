@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { convert, currencyOfCountry, detectRegion, isCurrency, orderMoney, round2 } from './currency'
-import { formatLeft } from './serverTime'
-import { heldUntil, holdText, parseTime } from './shop'
+import { formatLeft, heldUntil, holdText, parseTime } from './shop'
 
 // These vectors are the same ones as in the admin repo (supabase/functions/_shared/money.test.ts): the browser and the checkout
 // function must reach the same amount to the cent, or the shopper would be charged something other than the total they saw.

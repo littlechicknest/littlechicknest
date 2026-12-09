@@ -1,8 +1,8 @@
 import { Clock, PackageCheck, Undo2 } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import type { Tables } from '../lib/database.types'
-import { formatLeft, syncServerTime, useCountdown } from '../lib/serverTime'
-import { formatMoment, formatOrder, heldUntil, parseTime } from '../lib/shop'
+import { syncServerTime, useCountdown } from '../lib/serverTime'
+import { formatLeft, formatMoment, formatOrder, heldUntil, parseTime } from '../lib/shop'
 import { functionError, supabase } from '../lib/supabase'
 import { Alert, toast } from './ui'
 
