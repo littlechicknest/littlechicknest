@@ -17,10 +17,10 @@ export type Database = {
       }, 'email' | 'message' | 'name'>
       newsletter_subscribers: Table<{ created_at: string; email: string }, 'email'>
       orders: Table<{
-        created_at: string; currency: string; email: string | null; fulfillment_error: string | null
-        fulfillment_status: string | null; id: string; gelato_order_id: string | null; items: Json
-        is_test: boolean; shipping_address: Json | null; shipping_amount: number; shipping_method: string; status: string
-        stripe_payment_intent_id: string | null; stripe_session_id: string | null; subtotal: number
+        cancelled_at: string | null; created_at: string; currency: string; email: string | null; fulfillment_error: string | null
+        fulfillment_status: string | null; fx_rate: number; id: string; gelato_order_id: string | null; items: Json
+        is_test: boolean; paid_at: string | null; place_at: string | null; shipping_address: Json | null; shipping_amount: number; shipping_method: string; status: string
+        stripe_payment_intent_id: string | null; stripe_refund_id: string | null; stripe_session_id: string | null; subtotal: number
         total_amount: number; tracking_number: string | null; updated_at: string; user_id: string | null
       }, 'items' | 'total_amount'>
       profiles: Table<{
@@ -39,9 +39,10 @@ export type Database = {
       }
       shop_config: {
         Args: never
-        Returns: { checkout_mode: string; shipping_zones: Json; site_images: Record<string, string>; show_unisex: boolean }[]
+        Returns: { cancel_window_minutes: number; checkout_mode: string; shipping_zones: Json; site_images: Record<string, string>; show_unisex: boolean }[]
       }
       shop_rates: { Args: never; Returns: Json }
+      server_time: { Args: never; Returns: string }
       place_test_order: { Args: { p_items: Json; p_address: Json; p_shipping_method: string }; Returns: string }
       shop_products: {
         Args: never

@@ -4,7 +4,7 @@ import { Link, Outlet, useLocation, useNavigate } from 'react-router'
 import { useAuth } from '../context/auth'
 import { useCart } from '../context/cart'
 import { useWishlist } from '../context/wishlist'
-import { CURRENCIES, setCurrency, useCurrency, type Currency } from '../lib/currency'
+import { availableCurrencies, CURRENCY_LABEL, setCurrency, useCurrency, type Currency } from '../lib/currency'
 import { categoryLink, cheapestDelivery, formatMoney, lookColor, matchVariant, priceLabel, productImage, searchFor, showUnisex, wantedColors } from '../lib/shop'
 import { adConsent, setAdConsent, track } from '../lib/pixel'
 import { SiteImg } from '../lib/siteImages'
@@ -177,7 +177,7 @@ function SearchDialog({ open, onClose }: { open: boolean; onClose: () => void })
 
 const MESSAGES = [
   'Every order helps care for our little flock',
-  'Printed to order in 2–4 working days, less waste',
+  'Printed to order by Gelato in 2–4 working days, less waste',
 ]
 function AnnouncementBar() {
   const cfg = useShopConfig()
@@ -199,17 +199,17 @@ function AnnouncementBar() {
   )
 }
 
-/** USD / GBP price display. Hidden until the pound rate has loaded. */
+/** $ / £ / € price display (also what is charged). Starts as the shopper's region; only currencies with a known rate are offered. */
 function CurrencySwitch() {
   const cur = useCurrency()
-  const ready = useRates()
-  if (!ready) return null
+  const { hasRates } = useRates()
+  if (!hasRates) return null
   return (
     <label className="relative grid h-11 place-items-center rounded-full px-1 text-olive hover:bg-orange-soft">
       <span className="sr-only">Show prices in</span>
       <select value={cur} onChange={(e) => setCurrency(e.target.value as Currency)}
         className="h-11 cursor-pointer appearance-none rounded-full bg-transparent px-2 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-orange">
-        {CURRENCIES.map((c) => <option key={c} value={c}>{c === 'GBP' ? '£ GBP' : '$ USD'}</option>)}
+        {availableCurrencies().map((c) => <option key={c} value={c}>{CURRENCY_LABEL[c]}</option>)}
       </select>
     </label>
   )
@@ -321,6 +321,7 @@ function Footer() {
           <div className="space-y-3">
             <Logo className="h-24" />
             <p className="max-w-xs text-sm text-muted">The official shop of Little Chick Nest. Wear it. Love it. Support our flock.</p>
+            <p className="max-w-xs text-[13px] text-muted">Our products are <strong className="font-semibold text-ink/80">Gelato print-on-demand products</strong>. Every order is placed with Gelato, who print and ship it to you. We don’t make the products ourselves.</p>
             <a href={MAIN_SITE} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-sm font-semibold text-orange-2 hover:text-orange">Visit littlechicknest.com <ArrowUpRight className="size-4" aria-hidden /></a>
           </div>
           {cols.map(([title, links]) => (

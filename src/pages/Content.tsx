@@ -40,7 +40,7 @@ export function About() {
           <div className="space-y-4 p-6 text-ink/85 sm:p-10">
             <h2 className="text-2xl sm:text-3xl">A calm little corner of the internet</h2>
             <p>We started Little Chick Nest so families could slow down and watch our chicks grow from day one: eating, sleeping, exploring and growing up.</p>
-            <p>This shop brings that cosy feeling into everyday life. Every piece is <strong>made to order</strong> by our print partner, so we only make what’s ordered. That means less waste and more care.</p>
+            <p>This shop brings that cosy feeling into everyday life. Every piece is a <strong>Gelato print-on-demand product</strong>: when you order, we place it with <strong>Gelato</strong>, our print partner, who print and ship it. We don’t make the products ourselves, and that means we only make what’s ordered. That means less waste and more care.</p>
             <p className="script text-2xl">Profits help feed, house and care for our flock.</p>
             <a href={MAIN_SITE} target="_blank" rel="noopener noreferrer" className="btn-primary">Meet the chicks <ArrowUpRight className="size-4" aria-hidden /></a>
           </div>
@@ -66,7 +66,7 @@ export function About() {
 const FAQS: [string, string, ReactNode][] = [
   ['Orders', 'How long will my order take?', 'Every item is made just for you. Printing and embroidery take 2–4 working days, then standard delivery is usually 3–7 working days (express 2–3). Your order page shows an estimated delivery date.'],
   ['Orders', 'How do I track my order?', <>Sign in and open <Link to="/orders">My orders</Link>. You’ll see each step from the print room to your door, and a tracking number once your parcel ships.</>],
-  ['Orders', 'Can I change or cancel my order?', <>Because items are made to order, we can only change or cancel before production starts. Email <Mail /> as soon as possible with your order number.</>],
+  ['Orders', 'Can I change or cancel my order?', <>You can cancel it yourself for a full refund while it is still in its cancel window: go to <Link to="/orders">My orders</Link>, open the order and press “Cancel this order”. Every paid order is held for a short time before it is placed with Gelato, and your order page shows the exact time and a countdown. Once it has been placed with Gelato it is made to order and can’t be changed or cancelled. Email <Mail /> if you need help.</>],
   ['Delivery', 'How much is delivery?', <>It depends on where your parcel goes: the further away, the more it costs, plus a little for each extra item. Express is available too. See every price on <Link to="/shipping-returns">Shipping & returns</Link>. The exact amount is always shown before you pay.</>],
   ['Delivery', 'Where do you deliver?', 'We deliver to the US, UK, Ireland, Canada, Australia, New Zealand and most of Europe. You’ll see the full list at checkout.'],
   ['Returns', 'What if my item arrives damaged or wrong?', <>We’re sorry! Email <Mail /> within 30 days with your order number and a photo, and we’ll send a free replacement or a refund. See <Link to="/shipping-returns">Shipping & returns</Link>.</>],
@@ -141,7 +141,7 @@ export function ShippingReturns() {
   return (
     <LegalPage title="Shipping & returns">
       <h2>Made to order</h2>
-      <p>Every item is printed or embroidered on demand by our print partner once you order. Production usually takes 2–4 working days.</p>
+      <p>Every item is a Gelato print-on-demand product, printed or embroidered on demand by <strong>Gelato</strong>, our print partner. After you pay, your order is held for a short cancel window (you can cancel it for a full refund until then); it is then placed with Gelato, who print and ship it. Production usually takes 2–4 working days after that.</p>
       <h2>Delivery</h2>
       <ul>
         <li><strong>Standard:</strong> usually 3–7 working days after production.</li>
@@ -170,15 +170,15 @@ export function Terms() {
       <h2>3. Products and prices</h2>
       <ul>
         <li>Products are printed on demand. Colours on screen may differ slightly from the finished item.</li>
-        <li>You pay in US dollars (USD). You can choose to see prices in pounds (GBP) as a guide; the amount charged is always the US dollar total shown at checkout, together with shipping and any applicable taxes, before you pay.</li>
+        <li>You pay in the currency you are shown: US dollars (USD), pounds (GBP) or euros (EUR). The shop starts with the one for your region (worked out in your browser, nothing is sent anywhere) and you can change it with the currency selector at the top of the page. The amount charged is the total shown at checkout, together with shipping and any applicable taxes, before you pay. Your bank may add its own currency conversion fee.</li>
         <li>If we make an obvious pricing error, we may cancel the order and refund you in full.</li>
       </ul>
       <h2>4. Orders and payment</h2>
       <p>Your order is an offer to buy. A contract is formed when we confirm your payment. Payments are processed by Stripe. We do not see or store your full card details.</p>
       <h2>5. Production and delivery</h2>
-      <p>Items are made to order by our print partner and shipped to the address you give at checkout. Delivery times are estimates. Risk passes to you on delivery. See <Link to="/shipping-returns">Shipping & returns</Link>.</p>
+      <p>Items are Gelato print-on-demand products: they are made to order by <strong>Gelato</strong>, our print partner, and shipped to the address you give at checkout. Delivery times are estimates. Risk passes to you on delivery. See <Link to="/shipping-returns">Shipping & returns</Link>.</p>
       <h2>6. Cancellations and returns</h2>
-      <p>Because items are personalised and made to order, the usual right to cancel may not apply once production has started. Faulty, damaged or incorrect items will be replaced or refunded. Nothing in these terms affects your statutory rights.</p>
+      <p>After you pay, your order is held for a short cancel window before it is placed with Gelato. Its length, and the exact time your order will be placed, are shown at checkout and on your order page. You can cancel your order yourself at any time during that window and we will refund the full amount to your original payment method. Once the order has been placed with Gelato it is made to order, so the usual right to cancel may not apply. Faulty, damaged or incorrect items will be replaced or refunded. Nothing in these terms affects your statutory rights.</p>
       <h2>7. Reviews and content</h2>
       <p>Reviews must be honest and must not be unlawful, offensive or contain personal data. We may moderate or remove reviews.</p>
       <h2>8. Intellectual property</h2>
@@ -214,7 +214,7 @@ export function Privacy() {
       <ul>
         <li><strong>Supabase</strong>: database, authentication and hosting of our backend.</li>
         <li><strong>Stripe</strong>: payment processing.</li>
-        <li><strong>Gelato</strong>: our print partner, who receives your shipping details to make and send your order.</li>
+        <li><strong>Gelato</strong>: our print partner. Your order is placed with Gelato, who receive your shipping details to make and send it.</li>
         <li><strong>Couriers</strong>: to deliver your parcel.</li>
         <li><strong>Google</strong>: only if you choose "Continue with Google".</li>
         <li><strong>GitHub Pages</strong>: hosts this website and, like any web host, receives your IP address and browser details when pages load.</li>
@@ -245,7 +245,7 @@ export function Cookies() {
         <li><strong>Sign-in session</strong> (local storage, set by Supabase): keeps you signed in.</li>
         <li><strong>Basket</strong> (local storage, <code>lcn-cart-v1</code>): remembers the items in your basket.</li>
         <li><strong>Wishlist</strong> (local storage, <code>lcn-wishlist-v1</code>): remembers the items you've saved.</li>
-        <li><strong>Currency</strong> (local storage, <code>lcn-currency</code>, <code>lcn-rates-v1</code>): remembers whether you chose $ or £, and the exchange rate used to show prices.</li>
+        <li><strong>Currency</strong> (local storage, <code>lcn-currency</code>, <code>lcn-rates-v1</code>): remembers the currency you chose ($, £ or €) if you changed it, and the exchange rates used to show prices. We guess your currency from your browser’s time zone and language; that guess stays in your browser and is never sent to us.</li>
         <li><strong>Shop settings</strong> (local storage, <code>lcn-config-v2</code>): a copy of delivery prices and shop settings, so pages load faster.</li>
         <li><strong>Payment in progress</strong> (local storage, <code>lcn-paying</code>): lets us empty your basket only once your payment is confirmed.</li>
         <li><strong>Return page</strong> (session storage, <code>lcn-next</code>): brings you back to the page you were on after signing in. Cleared when you close the tab.</li>

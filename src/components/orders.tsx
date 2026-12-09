@@ -1,6 +1,7 @@
 import { Check, FlaskConical } from 'lucide-react'
 import { Link } from 'react-router'
-import { asAddress, countryName, formatUsd, imgSrc, ORDER_STEPS, sizeText, STATUS_LABEL, type OrderItem } from '../lib/shop'
+import { round2 } from '../lib/currency'
+import { asAddress, countryName, formatOrder, imgSrc, ORDER_STEPS, sizeText, STATUS_LABEL, type OrderItem } from '../lib/shop'
 import type { Json } from '../lib/database.types'
 import { Pic } from './ui'
 
@@ -43,7 +44,8 @@ export function OrderProgress({ status, compact = false }: { status: string; com
   )
 }
 
-export function ItemRow({ it, children }: { it: OrderItem; children?: React.ReactNode }) {
+/** `currency` = the code stored on the order ("usd", "gbp", "eur"): its unit prices are already in it. */
+export function ItemRow({ it, currency, children }: { it: OrderItem; currency: string; children?: React.ReactNode }) {
   const img = imgSrc(it.image)
   return (
     <li className="flex gap-4 py-4">
@@ -55,7 +57,7 @@ export function ItemRow({ it, children }: { it: OrderItem; children?: React.Reac
         <p className="text-xs text-muted">{[it.color, it.size && sizeText(it.size), `Qty ${it.quantity}`].filter(Boolean).join(' · ')}</p>
         {children}
       </div>
-      <p className="text-sm font-semibold text-olive">{formatUsd(it.unit_price * it.quantity)}</p>
+      <p className="text-sm font-semibold text-olive">{formatOrder(round2(it.unit_price * it.quantity), currency)}</p>
     </li>
   )
 }

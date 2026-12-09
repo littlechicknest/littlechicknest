@@ -1,4 +1,4 @@
-import { Box, ChevronLeft, ChevronRight, Heart, Images, RotateCcw, Ruler, ShieldCheck, ShoppingBag, Truck } from 'lucide-react'
+import { Box, ChevronLeft, ChevronRight, Heart, Images, PackageCheck, RotateCcw, Ruler, ShieldCheck, ShoppingBag, Truck } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { track } from '../lib/pixel'
 import { Link, useParams, useSearchParams } from 'react-router'
@@ -294,7 +294,8 @@ function ProductView({ product }: { product: P }) {
           </div>
 
           <ul className="mt-6 divide-y divide-line rounded-xl border border-line bg-paper text-[13px]">
-            <li className="flex gap-3 p-4"><Truck className="size-5 shrink-0 text-orange" aria-hidden /><span><strong className="font-semibold text-olive">Estimated delivery {deliveryWindow('standard')}</strong><br /><span className="text-muted">Printed for you in 2–4 working days, then shipped with tracking.</span></span></li>
+            <li className="flex gap-3 p-4"><Truck className="size-5 shrink-0 text-orange" aria-hidden /><span><strong className="font-semibold text-olive">Estimated delivery {deliveryWindow('standard')}</strong><br /><span className="text-muted">Printed for you by Gelato in 2–4 working days, then shipped with tracking.</span></span></li>
+            <li className="flex gap-3 p-4"><PackageCheck className="size-5 shrink-0 text-orange" aria-hidden /><span className="text-muted"><strong className="font-semibold text-olive">A Gelato print-on-demand product.</strong> We place your order with Gelato, who print and ship it. We don’t make the products ourselves.</span></li>
             <li className="flex gap-3 p-4"><RotateCcw className="size-5 shrink-0 text-orange" aria-hidden /><span className="text-muted"><strong className="font-semibold text-olive">Faulty or wrong item?</strong> We’ll replace or refund it within 30 days.</span></li>
             <li className="flex gap-3 p-4"><ShieldCheck className="size-5 shrink-0 text-orange" aria-hidden /><span className="text-muted"><strong className="font-semibold text-olive">Secure checkout.</strong> Payments are processed by Stripe. We never see your card.</span></li>
           </ul>

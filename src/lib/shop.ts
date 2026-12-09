@@ -1,4 +1,4 @@
-import { currency, usdRate } from './currency'
+import { money, orderMoney, round2, toLocal } from './currency'
 import type { Json } from './database.types'
 
 export const CATEGORIES = ['Men', 'Women', 'Kids', 'Accessories'] as const
@@ -102,18 +102,24 @@ export const COUNTRIES: [string, string][] = [
 ]
 export const countryName = (code: string) => COUNTRIES.find(([c]) => c === code)?.[1] ?? code
 
-const usd = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' })
-const gbp = new Intl.NumberFormat('en-GB', { style: 'currency', currency: 'GBP' })
-/** Always US dollars: what was or will be charged (orders, checkout). */
-export const formatUsd = (n: number | string | null | undefined) => usd.format(Number(n ?? 0))
-/** A USD amount in the shopper's chosen currency (see lib/currency). Components showing it call useCurrency(). */
-export const formatMoney = (n: number | string | null | undefined) =>
-  currency() === 'GBP' ? gbp.format(Number(n ?? 0) / usdRate('GBP')) : formatUsd(n)
+/** A USD price in the shown currency (see lib/currency): this is also what the shopper is charged. Components showing it call useCurrency(). */
+export const formatMoney = (usd: number | string | null | undefined) => money(toLocal(Number(usd ?? 0)))
+/** `quantity` of a USD unit price: each unit is converted to the cent first (as checkout does), then multiplied. */
+export const formatLine = (usdUnit: number, quantity: number) => money(round2(toLocal(usdUnit) * quantity))
+/** An amount stored on an order, in the currency that order was paid in. */
+export const formatOrder = orderMoney
 
 /** Delivery prices for a group of countries (USD); `extra` is added for each item after the first. */
 export type Zone = { name: string; countries: string[]; standard: number; express: number; extra: number }
-export type ShopConfig = { zones: Zone[]; checkout_mode: 'test' | 'live'; site_images: Record<string, string>; show_unisex: boolean }
-export const DEFAULT_CONFIG: ShopConfig = { zones: [], checkout_mode: 'live', site_images: {}, show_unisex: true }
+/** `cancel_minutes` = how long a paid order waits before it is placed with Gelato (and can be cancelled). */
+export type ShopConfig = { zones: Zone[]; checkout_mode: 'test' | 'live'; site_images: Record<string, string>; show_unisex: boolean; cancel_minutes: number }
+export const DEFAULT_CONFIG: ShopConfig = { zones: [], checkout_mode: 'live', site_images: {}, show_unisex: true, cancel_minutes: 120 }
+
+/** 120 -> "2 hours", 60 -> "1 hour", 90 -> "90 minutes" */
+export const holdText = (minutes: number) => {
+  const m = Math.round(minutes)
+  return m >= 60 && m % 60 === 0 ? `${m / 60} hour${m === 60 ? '' : 's'}` : `${m} minute${m === 1 ? '' : 's'}`
+}
 /** The Unisex category is shown unless the owner hid it (and while the settings are still loading). */
 export const showUnisex = (cfg: ShopConfig | null) => cfg?.show_unisex !== false
 
@@ -257,7 +263,7 @@ export const searchFor = (query: string) => {
 export const ORDER_STEPS = ['paid', 'processing', 'printing', 'shipped', 'delivered'] as const
 export const STATUS_LABEL: Record<string, string> = {
   pending: 'Awaiting payment',
-  paid: 'Order placed',
+  paid: 'Order received',
   processing: 'Processing',
   printing: 'Printing',
   shipped: 'Shipped',
@@ -266,14 +272,27 @@ export const STATUS_LABEL: Record<string, string> = {
   refunded: 'Refunded',
 }
 export const STATUS_HINT: Record<string, string> = {
-  paid: 'We have your order and it is queued for our print partner.',
-  processing: 'Your order is with our print partner and being prepared.',
-  printing: 'Your items are being printed and embroidered right now.',
-  shipped: 'Your parcel is on its way.',
+  paid: 'We have your order. Once the cancel window ends it is placed with Gelato, our print partner, who print and ship it.',
+  processing: 'Your order has been placed with Gelato, our print partner, and is being prepared.',
+  printing: 'Gelato is printing your items right now.',
+  shipped: 'Gelato has shipped your parcel and it is on its way.',
   delivered: 'Your parcel has been delivered. Enjoy!',
   cancelled: 'This order was cancelled.',
   refunded: 'This order was refunded.',
   pending: 'Payment has not been completed.',
+}
+
+/** PostgreSQL sends microseconds ("…:11.123456+00:00", or "+00" with a space) and some browsers only read ISO with milliseconds. NaN if unreadable. */
+export const parseTime = (iso: string) => Date.parse(iso.replace(' ', 'T').replace(/(\.\d{3})\d+/, '$1').replace(/([+-]\d{2})$/, '$1:00'))
+
+/** "Wed 9 Dec, 4:35 PM GMT": a moment in the viewer's own time zone, with the zone named so nobody has to guess. */
+export const formatMoment = (ms: number) =>
+  new Date(ms).toLocaleString(undefined, { weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', timeZoneName: 'short' })
+
+/** A paid order still inside its cancel window: it has a send time and has not been sent to Gelato. */
+export const heldUntil = (o: { status: string; is_test: boolean; gelato_order_id: string | null; place_at: string | null }) => {
+  const at = o.status === 'paid' && !o.is_test && !o.gelato_order_id && o.place_at ? parseTime(o.place_at) : NaN
+  return Number.isFinite(at) ? at : null
 }
 export const orderNumber = (id: string) => `LCN-${id.slice(0, 8).toUpperCase()}`
 

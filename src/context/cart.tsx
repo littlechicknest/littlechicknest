@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { useProducts } from '../lib/useProducts'
 import { track } from '../lib/pixel'
+import { currency, round2, toLocal, useCurrency } from '../lib/currency'
 import { priceOf, type Product } from '../lib/shop'
 
 /** Cart keeps only keys + quantity; prices always come from the live catalog. */
@@ -27,6 +28,7 @@ type CartState = {
   /** rows are only final once the catalog is 'ready'; until then an empty basket may just be loading */
   catalog: 'loading' | 'error' | 'ready'
   count: number
+  /** in the shown currency (see lib/currency), each unit price converted to the cent first: the amount that will be charged */
   subtotal: number
   open: boolean
   setOpen: (o: boolean) => void
@@ -42,6 +44,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const [lines, setLines] = useState<CartLine[]>(readStored)
   const [open, setOpen] = useState(false)
   const { products, error } = useProducts()
+  useCurrency() // the subtotal below follows the shown currency, so this provider re-renders when it changes
   const clear = useCallback(() => setLines([]), [])
 
   useEffect(() => {
@@ -71,12 +74,12 @@ export function CartProvider({ children }: { children: ReactNode }) {
     rows,
     catalog: products ? 'ready' : error ? 'error' : 'loading',
     count: rows.reduce((n, r) => n + r.quantity, 0),
-    subtotal: rows.reduce((n, r) => n + r.quantity * r.price, 0),
+    subtotal: round2(rows.reduce((n, r) => n + r.quantity * toLocal(r.price), 0)),
     open,
     setOpen,
     add: (line) => {
       const p = products?.find((x) => x.id === line.product_id)
-      track('AddToCart', { content_ids: [line.product_id], content_type: 'product', contents: [{ id: line.product_id, quantity: line.quantity }], ...(p && { value: priceOf(p, line.color, line.size) * line.quantity, currency: 'USD' }) })
+      track('AddToCart', { content_ids: [line.product_id], content_type: 'product', contents: [{ id: line.product_id, quantity: line.quantity }], ...(p && { value: round2(toLocal(priceOf(p, line.color, line.size)) * line.quantity), currency: currency() }) })
       setLines((prev) => {
         const k = lineKey(line)
         const hit = prev.find((l) => lineKey(l) === k)

@@ -1,12 +1,14 @@
-import { ChevronRight, Copy, LifeBuoy, Printer, RotateCcw, Search, Truck } from 'lucide-react'
-import { useEffect, useMemo, useState } from 'react'
+import { ChevronRight, Clock, Copy, LifeBuoy, Printer, RotateCcw, Search, Truck } from 'lucide-react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router'
 import { AccountShell } from './Account'
 import { AddressBlock, ItemRow, OrderProgress, StatusBadge, TestBadge } from '../components/orders'
+import { CancelWindow } from '../components/CancelWindow'
 import { Alert, Empty, Pic, Spinner, toast, useTitle } from '../components/ui'
 import { useCart } from '../context/cart'
 import type { Tables } from '../lib/database.types'
-import { asItems, deliveryWindow, formatDate, formatUsd, imgSrc, orderNumber, STATUS_HINT } from '../lib/shop'
+import { asItems, deliveryWindow, formatDate, formatMoment, formatOrder, heldUntil, imgSrc, orderNumber, STATUS_HINT } from '../lib/shop'
+import { serverNow, syncServerTime } from '../lib/serverTime'
 import { supabase } from '../lib/supabase'
 import { useProducts } from '../lib/useProducts'
 
@@ -27,6 +29,7 @@ export function Orders() {
   const [error, setError] = useState(false)
   const [q, setQ] = useState('')
 
+  useEffect(() => { void syncServerTime() }, []) // the "can be cancelled until" hints follow the server's clock
   useEffect(() => {
     // RLS limits this to the signed-in customer's own orders
     supabase.from('orders').select('*').neq('status', 'pending').order('created_at', { ascending: false }).limit(200)
@@ -71,11 +74,12 @@ export function Orders() {
                       <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
                         <div>
                           <p className="font-semibold text-olive">{orderNumber(o.id)}</p>
-                          <p className="text-[13px] text-muted">{formatDate(o.created_at)} · {items.reduce((n, i) => n + i.quantity, 0)} item{items.length === 1 && items[0]?.quantity === 1 ? '' : 's'} · {formatUsd(o.total_amount)}</p>
+                          <p className="text-[13px] text-muted">{formatDate(o.created_at)} · {items.reduce((n, i) => n + i.quantity, 0)} item{items.length === 1 && items[0]?.quantity === 1 ? '' : 's'} · {formatOrder(o.total_amount, o.currency)}</p>
                         </div>
                         <div className="flex items-center gap-2">{o.is_test && <TestBadge />}<StatusBadge status={o.status} /><ChevronRight className="size-4 text-muted" aria-hidden /></div>
                       </div>
                       <OrderProgress status={o.status} compact />
+                      {(() => { const t = heldUntil(o); return t != null && t > serverNow() && <p className="mt-3 flex items-center gap-1.5 text-[13px] font-medium text-olive"><Clock className="size-4" aria-hidden /> You can cancel until {formatMoment(t)}</p> })()}
                       <div className="mt-4 flex items-center gap-3">
                         <span className="flex -space-x-2">
                           {items.slice(0, 4).map((it, i) => { const img = imgSrc(it.image); return <span key={i} className="size-11 overflow-hidden rounded-full border-2 border-paper bg-cream-2">{img && <Pic src={img} w={44} className="size-full object-cover" />}</span> })}
@@ -101,6 +105,12 @@ export function OrderDetail() {
   const [lookupFailed, setLookupFailed] = useState(false)
   const { add } = useCart()
   const { products, loading: catalogLoading, error: catalogError } = useProducts()
+  // fetch again without blanking the page (after a cancel, or while an order is being placed with Gelato)
+  const reload = useCallback(() => {
+    supabase.from('orders').select('*').eq('id', id!).maybeSingle().then(({ data, error }) => {
+      if (!error && data) setOrder((prev) => (prev && prev.id === data.id ? (data as Order) : prev))
+    })
+  }, [id])
 
   useEffect(() => {
     setLookupFailed(false)
@@ -149,6 +159,7 @@ export function OrderDetail() {
       <div className="card mb-6 p-5 sm:p-6">
         <OrderProgress status={order.status} />
         <p className="mt-5 text-center text-sm text-ink/80">{STATUS_HINT[order.status]}</p>
+        <div className="no-print mt-5"><CancelWindow order={order} onChanged={reload} /></div>
         {['paid', 'processing', 'printing'].includes(order.status) && (
           <p className="mt-1 text-center text-[13px] text-muted"><Truck className="mr-1 inline size-4" aria-hidden />Estimated delivery {deliveryWindow(order.shipping_method === 'express' ? 'express' : 'standard', new Date(order.created_at))}</p>
         )}
@@ -168,7 +179,7 @@ export function OrderDetail() {
           </div>
           <ul className="divide-y divide-line">
             {items.map((it, i) => (
-              <ItemRow key={i} it={it}>
+              <ItemRow key={i} it={it} currency={order.currency}>
                 {order.status === 'delivered' && <Link to={`/product/${it.product_id}#reviews`} className="no-print mt-1 inline-block text-xs font-medium text-orange-2 underline">Write a review</Link>}
               </ItemRow>
             ))}
@@ -178,9 +189,9 @@ export function OrderDetail() {
           <div className="card p-5">
             <h2 className="mb-3 text-lg">Summary</h2>
             <dl className="space-y-2 text-sm">
-              <div className="flex justify-between"><dt className="text-muted">Subtotal</dt><dd>{formatUsd(order.subtotal)}</dd></div>
-              <div className="flex justify-between"><dt className="text-muted">Delivery ({order.shipping_method})</dt><dd>{Number(order.shipping_amount) ? formatUsd(order.shipping_amount) : 'Free'}</dd></div>
-              <div className="flex justify-between border-t border-line pt-2 text-base font-semibold text-olive"><dt>Total</dt><dd>{formatUsd(order.total_amount)}</dd></div>
+              <div className="flex justify-between"><dt className="text-muted">Subtotal</dt><dd>{formatOrder(order.subtotal, order.currency)}</dd></div>
+              <div className="flex justify-between"><dt className="text-muted">Delivery ({order.shipping_method})</dt><dd>{Number(order.shipping_amount) ? formatOrder(order.shipping_amount, order.currency) : 'Free'}</dd></div>
+              <div className="flex justify-between border-t border-line pt-2 text-base font-semibold text-olive"><dt>Total</dt><dd>{formatOrder(order.total_amount, order.currency)}</dd></div>
             </dl>
           </div>
           <div className="card p-5"><h2 className="mb-3 text-lg">Shipping to</h2><AddressBlock value={order.shipping_address} /></div>

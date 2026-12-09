@@ -1,13 +1,14 @@
-import { setRates, usdRate } from './currency'
+import { availableCurrencies, setRates } from './currency'
 import { useEffect, useState, useSyncExternalStore } from 'react'
-import { asModels, asPrices, asVariants, asZones, safeUrl, type Product, type ShopConfig } from './shop'
+import { asModels, asPrices, asVariants, asZones, DEFAULT_CONFIG, safeUrl, type Product, type ShopConfig } from './shop'
 import { supabase } from './supabase'
 
 // shortcut: loads the whole active catalog once per page load; move to paginated RPC past ~500 products
 let cache: Promise<Product[]> | null = null
 
 function load(): Promise<Product[]> {
-  cache ??= Promise.resolve(supabase.rpc('shop_products')).then(({ data, error }) => {
+  // the rates come first (they are tiny), so a first-time visitor's prices never flash in dollars before turning into pounds or euros
+  cache ??= Promise.all([Promise.resolve(supabase.rpc('shop_products')), loadRates()]).then(([{ data, error }]) => {
     if (error) {
       cache = null
       throw error
@@ -35,24 +36,36 @@ export function useProducts() {
   return { products, error, loading: !products && !error }
 }
 
+// true once the server has answered during this page load (remembered rates from an earlier visit may be old)
 let ratesLoad: Promise<boolean> | null = null
-/** Loads the currency rates once per page load; true once GBP prices can be shown. */
+function loadRates(): Promise<boolean> {
+  ratesLoad ??= Promise.resolve(supabase.rpc('shop_rates')).then(({ data, error }) => {
+    if (error) { ratesLoad = null; return false } // a later mount retries
+    setRates(data)
+    return true
+  }, () => { ratesLoad = null; return false })
+  return ratesLoad
+}
+
+/** Fetches the rates again (after the server says a price changed). */
+export const refreshRates = () => { ratesLoad = null; return loadRates() }
+
+/** Loads the currency rates once per page load. `fresh` = the server's current rates are in (checkout waits for it). */
 export function useRates() {
-  const [ok, setOk] = useState(() => usdRate('GBP') > 0)
+  const [fresh, setFresh] = useState(false)
   useEffect(() => {
     let active = true
-    ratesLoad ??= Promise.resolve(supabase.rpc('shop_rates')).then(({ data }) => { setRates(data); return usdRate('GBP') > 0 }, () => usdRate('GBP') > 0)
-    ratesLoad.then((v) => active && setOk(v))
+    loadRates().then((v) => active && setFresh(v))
     return () => { active = false }
   }, [])
-  return ok
+  return { fresh, hasRates: availableCurrencies().length > 1 }
 }
 
 const CONFIG_KEY = 'lcn-config-v2'
 function storedConfig(): ShopConfig | null {
   try {
     const c = JSON.parse(localStorage.getItem(CONFIG_KEY) ?? 'null')
-    return c?.site_images && Array.isArray(c.zones) ? c : null
+    return c?.site_images && Array.isArray(c.zones) ? { cancel_minutes: DEFAULT_CONFIG.cancel_minutes, ...c } : null
   } catch { return null }
 }
 type ConfigState = {
@@ -79,6 +92,7 @@ function loadConfig() {
       zones: asZones(r.shipping_zones), checkout_mode: r.checkout_mode === 'live' ? 'live' : 'test',
       site_images: Object.fromEntries(Object.entries(r.site_images ?? {}).filter(([, u]) => safeUrl(u))),
       show_unisex: r.show_unisex !== false,
+      cancel_minutes: Number(r.cancel_window_minutes) >= 0 && Number.isFinite(Number(r.cancel_window_minutes)) ? Number(r.cancel_window_minutes) : DEFAULT_CONFIG.cancel_minutes,
     }
     try { localStorage.setItem(CONFIG_KEY, JSON.stringify(cfg)) } catch { /* storage blocked */ }
     setCfgState({ cfg, fresh: true, failed: false })
