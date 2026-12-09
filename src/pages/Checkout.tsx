@@ -12,7 +12,7 @@ import {
   asAddress, asItems, countryName, COUNTRIES, deliveryWindow, EMPTY_ADDRESS, formatLine, formatMoney, formatOrder, holdText, orderNumber, productImage, shippingCost, zoneOf, type Address,
 } from '../lib/shop'
 import { functionErrorBody, supabase } from '../lib/supabase'
-import { currency, detectedCountry, money, round2, toLocal, useCurrency } from '../lib/currency'
+import { currency, detectedCountry, followCountry, hasChosenCurrency, money, round2, toLocal, useCurrency } from '../lib/currency'
 import { refreshRates, useRates, useShopConfigState } from '../lib/useProducts'
 
 type Method = 'standard' | 'express'
@@ -71,7 +71,7 @@ export default function Checkout() {
     if (prefilled.current) { setAddr(START_ADDRESS); setTouched({}); edited.current = false }
     prefilled.current = session.user.id
     const saved = asAddress(profile?.default_address)
-    if (saved?.line1) { setAddr({ ...saved, phone: saved.phone || profile?.phone || '' }); return }
+    if (saved?.line1) { setAddr({ ...saved, phone: saved.phone || profile?.phone || '' }); if (!hasChosenCurrency()) followCountry(saved.country); return }
     setAddr((a) => ({ ...a, name: profile?.full_name ?? '', phone: profile?.phone ?? '' }))
     const uid = session.user.id
     supabase.from('orders').select('shipping_address').eq('user_id', uid).not('shipping_address', 'is', null)
@@ -236,7 +236,7 @@ export default function Checkout() {
                 <div className="grid gap-4 sm:grid-cols-2">
                   <div className="sm:col-span-2"><Field label="Full name" error={err('name')}><input name="name" className="input" autoComplete="name" maxLength={120} value={addr.name} onChange={set('name')} onBlur={blur('name')} aria-invalid={!!err('name')} /></Field></div>
                   <div className="sm:col-span-2"><Field label="Country" error={err('country')}>
-                    <select name="country" className="input" autoComplete="country" value={addr.country} onChange={set('country')}>{COUNTRIES.map(([c, n]) => <option key={c} value={c}>{n}</option>)}</select>
+                    <select name="country" className="input" autoComplete="country" value={addr.country} onChange={(e) => { set('country')(e); followCountry(e.target.value) }}>{COUNTRIES.map(([c, n]) => <option key={c} value={c}>{n}</option>)}</select>
                   </Field></div>
                   <div className="sm:col-span-2"><Field label="Address" error={err('line1')}><input name="line1" className="input" autoComplete="address-line1" maxLength={120} placeholder="Street and house number" value={addr.line1} onChange={set('line1')} onBlur={blur('line1')} aria-invalid={!!err('line1')} /></Field></div>
                   <div className="sm:col-span-2"><Field label="Apartment, suite, etc." optional><input name="line2" className="input" autoComplete="address-line2" maxLength={120} value={addr.line2} onChange={set('line2')} /></Field></div>

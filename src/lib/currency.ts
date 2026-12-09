@@ -91,6 +91,12 @@ export const availableCurrencies = () => CURRENCIES.filter((c) => rateOf(c) > 0)
 /** A USD price in the shown currency, converted once to the cent: the number the server will charge. */
 export const toLocal = (usd: number) => { const c = currency(); return c === 'USD' ? round2(usd) : convert(usd, rateOf(c)) }
 
+/** Has the shopper picked a currency themselves (or by choosing a delivery country)? */
+export const hasChosenCurrency = () => chosen !== null
+
+/** The delivery country decides the currency too: USA -> $, UK -> £, euro countries -> €, anywhere else -> $. A currency without a known rate is skipped. */
+export const followCountry = (country: string) => { const c = currencyOfCountry(country); if (rateOf(c) > 0) setCurrency(c) }
+
 export function setCurrency(c: Currency) {
   chosen = c
   write(KEY, c)

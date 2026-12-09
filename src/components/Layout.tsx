@@ -1,10 +1,10 @@
-import { ArrowRight, ArrowUpRight, Heart, Menu, Search, ShoppingBag, User, X } from 'lucide-react'
-import { useCallback, useDeferredValue, useEffect, useMemo, useState, type FormEvent } from 'react'
+import { ArrowRight, ArrowUpRight, Check, ChevronDown, Heart, Menu, Search, ShoppingBag, User, X } from 'lucide-react'
+import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
 import { Link, Outlet, useLocation, useNavigate } from 'react-router'
 import { useAuth } from '../context/auth'
 import { useCart } from '../context/cart'
 import { useWishlist } from '../context/wishlist'
-import { availableCurrencies, CURRENCY_LABEL, setCurrency, useCurrency, type Currency } from '../lib/currency'
+import { availableCurrencies, setCurrency, useCurrency, type Currency } from '../lib/currency'
 import { categoryLink, cheapestDelivery, formatMoney, lookColor, matchVariant, priceLabel, productImage, searchFor, showUnisex, wantedColors } from '../lib/shop'
 import { adConsent, setAdConsent, track } from '../lib/pixel'
 import { SiteImg } from '../lib/siteImages'
@@ -200,18 +200,44 @@ function AnnouncementBar() {
 }
 
 /** $ / £ / € price display (also what is charged). Starts as the shopper's region; only currencies with a known rate are offered. */
+const CURRENCY_NAME: Record<Currency, string> = { USD: 'US dollar', GBP: 'British pound', EUR: 'Euro' }
+const CURRENCY_SYMBOL: Record<Currency, string> = { USD: '$', GBP: '£', EUR: '€' }
 function CurrencySwitch() {
   const cur = useCurrency()
   const { hasRates } = useRates()
+  const [open, setOpen] = useState(false)
+  const box = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    if (!open) return
+    const away = (e: MouseEvent) => { if (!box.current?.contains(e.target as Node)) setOpen(false) }
+    const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') setOpen(false) }
+    document.addEventListener('mousedown', away); document.addEventListener('keydown', esc)
+    return () => { document.removeEventListener('mousedown', away); document.removeEventListener('keydown', esc) }
+  }, [open])
   if (!hasRates) return null
   return (
-    <label className="relative grid h-11 place-items-center rounded-full px-1 text-olive hover:bg-orange-soft">
-      <span className="sr-only">Show prices in</span>
-      <select value={cur} onChange={(e) => setCurrency(e.target.value as Currency)}
-        className="h-11 cursor-pointer appearance-none rounded-full bg-transparent px-2 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-orange">
-        {availableCurrencies().map((c) => <option key={c} value={c}>{CURRENCY_LABEL[c]}</option>)}
-      </select>
-    </label>
+    <div ref={box} className="relative">
+      <button type="button" onClick={() => setOpen((o) => !o)} aria-haspopup="listbox" aria-expanded={open} aria-label={`Prices shown in ${CURRENCY_NAME[cur]}. Change currency`}
+        className="flex h-11 items-center gap-1.5 rounded-full px-3 text-sm font-semibold text-olive hover:bg-orange-soft focus-visible:outline-2 focus-visible:outline-orange">
+        <span className="grid size-6 place-items-center rounded-full bg-olive text-[13px] text-white">{CURRENCY_SYMBOL[cur]}</span>
+        {cur}
+        <ChevronDown className={`size-4 transition-transform ${open ? 'rotate-180' : ''}`} aria-hidden />
+      </button>
+      {open && (
+        <ul role="listbox" aria-label="Currency" className="absolute right-0 z-50 mt-2 w-56 overflow-hidden rounded-xl border border-line bg-paper p-1 shadow-[var(--shadow-lift)]">
+          {availableCurrencies().map((c) => (
+            <li key={c} role="option" aria-selected={c === cur}>
+              <button type="button" onClick={() => { setCurrency(c); setOpen(false) }}
+                className={`flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-sm hover:bg-orange-soft ${c === cur ? 'bg-cream-2 font-semibold' : ''}`}>
+                <span className="grid size-8 place-items-center rounded-full bg-olive text-base text-white">{CURRENCY_SYMBOL[c]}</span>
+                <span className="flex-1"><span className="block text-olive">{c}</span><span className="block text-xs text-muted">{CURRENCY_NAME[c]}</span></span>
+                {c === cur && <Check className="size-4 text-orange-2" aria-hidden />}
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
   )
 }
 
