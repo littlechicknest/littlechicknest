@@ -1,4 +1,4 @@
-import { ArrowRight, ArrowUpRight, Check, ChevronDown, Heart, Menu, Search, ShoppingBag, User, X } from 'lucide-react'
+import { ArrowLeft, ArrowRight, ArrowUpRight, Check, ChevronDown, Heart, Menu, Search, ShoppingBag, User, X } from 'lucide-react'
 import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
 import { Link, Outlet, useLocation, useNavigate } from 'react-router'
 import { useAuth } from '../context/auth'
@@ -108,7 +108,7 @@ function MobileMenu({ open, onClose }: { open: boolean; onClose: () => void }) {
         <nav aria-label="Shop"><NavList items={NAV} onPick={onClose} /><div className="my-3 border-t border-sand" /><NavList items={NAV_2} onPick={onClose} /></nav>
         <div className="mt-auto space-y-2 pt-6">
           <Link to={session ? '/account' : '/login'} onClick={onClose} className="btn-dark w-full"><User className="size-4" aria-hidden /> {session ? 'My account' : 'Sign in'}</Link>
-          <a href={MAIN_SITE} target="_blank" rel="noopener noreferrer" className="btn-ghost w-full">littlechicknest.com <ArrowUpRight className="size-4" aria-hidden /></a>
+          <a href={`${MAIN_SITE}/`} className="btn-ghost w-full"><ArrowLeft className="size-4" aria-hidden /> Back to Little Chick Nest home</a>
         </div>
       </div>
     </div>
@@ -193,8 +193,10 @@ function AnnouncementBar() {
     return () => clearInterval(t)
   }, [])
   return (
-    <div className="bg-olive text-center text-[12px] font-medium tracking-wide text-white/95">
-      <p key={i} className="container-x animate-fade-in py-2">{messages[i]}</p>
+    <div className="relative bg-olive text-center text-[12px] font-medium tracking-wide text-white/95">
+      {/* phones: the way back to the main website lives here (the header has no room for it) */}
+      <a href={`${MAIN_SITE}/`} className="absolute inset-y-0 left-0 flex items-center gap-1 pr-3 pl-4 font-semibold text-white underline-offset-2 hover:underline sm:hidden" aria-label="Back to the Little Chick Nest home page"><ArrowLeft className="size-3.5" aria-hidden /> Home</a>
+      <p key={i} className="container-x animate-fade-in py-2 max-sm:pl-20">{messages[i]}</p>
     </div>
   )
 }
@@ -255,6 +257,10 @@ function TopBar({ onMenu, onSearch }: { onMenu: () => void; onSearch: () => void
           <Logo className="h-12 lg:h-16" />
           <span className="script hidden text-2xl lg:block">Shop</span>
         </Link>
+        {/* back to the main website (same tab: it is the same site) */}
+        <a href={`${MAIN_SITE}/`} className="hidden shrink-0 items-center gap-1.5 rounded-full border sm:inline-flex border-olive/25 bg-paper px-3 py-2 text-[13px] font-semibold text-olive transition hover:border-orange hover:text-orange-2" aria-label="Back to the Little Chick Nest home page">
+          <ArrowLeft className="size-4" aria-hidden /> Home
+        </a>
 
         <button type="button" onClick={onSearch} className="mx-auto hidden h-11 w-full max-w-sm items-center gap-3 rounded-full border border-sand bg-paper px-4 text-left text-sm text-muted transition hover:border-olive-3 md:flex">
           <Search className="size-4" aria-hidden /> <span className="flex-1">Search hoodies, caps, mugs…</span>
