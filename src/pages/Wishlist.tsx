@@ -13,7 +13,7 @@ export default function Wishlist() {
   const { ids } = useWishlist()
   const { products, loading, error } = useProducts()
   const items = ids.flatMap((id) => products?.find((p) => p.id === id) ?? [])
-  const summary = items.length ? `${items.length} saved item${items.length === 1 ? '' : 's'}. Saved on this device.` : 'Tap the heart on anything you love to save it here.'
+  const summary = ids.length && !products ? (error ? 'We couldn’t load your saved items right now.' : 'Loading your saved items…') : items.length ? `${items.length} saved item${items.length === 1 ? '' : 's'}. Saved on this device.` : 'Tap the heart on anything you love to save it here.'
 
   const grid = loading && ids.length ? (
     <div className="grid grid-cols-2 gap-x-4 gap-y-8 md:grid-cols-3">{ids.slice(0, 3).map((id) => <ProductCardSkeleton key={id} />)}</div>

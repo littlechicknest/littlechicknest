@@ -81,7 +81,7 @@ function Held({ order, placeAt, onChanged }: { order: Order; placeAt: number; on
 
       <dl className="mt-3 grid gap-3 sm:grid-cols-2">
         <div>
-          <dt className="label-caps">{closed ? 'Placed with Gelato at' : 'Will be placed with Gelato at'}</dt>
+          <dt className="label-caps">{closed ? 'Cancel window ended at' : 'Will be placed with Gelato at'}</dt>
           <dd className="mt-0.5 text-[15px] font-semibold text-olive">{formatMoment(placeAt)}</dd>
         </div>
         {!closed && (

@@ -60,7 +60,7 @@ export function ProductCarousel({ id, title, subtitle, products, viewMore, autop
     measure()
     const ro = new ResizeObserver(measure)
     ro.observe(el)
-    const io = new IntersectionObserver(([e]) => { visible.current = e.isIntersecting }, { threshold: 0.4 })
+    const io = new IntersectionObserver(([e]) => { visible.current = e.isIntersecting && e.intersectionRatio >= 0.4 }, { threshold: 0.4 })
     io.observe(el)
     return () => { ro.disconnect(); io.disconnect() }
   }, [measure, products])

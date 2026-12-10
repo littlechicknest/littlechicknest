@@ -11,7 +11,7 @@ import { SiteImg } from '../lib/siteImages'
 import { supabase } from '../lib/supabase'
 import { useProducts, useRates, useShopConfig } from '../lib/useProducts'
 import { CartDrawer } from './CartDrawer'
-import { Pic, Toaster, useOverlay } from './ui'
+import { Pic, Toaster, useOverlay, overlayOpen } from './ui'
 
 const YEAR = new Date().getFullYear()
 export const MAIN_SITE = 'https://littlechicknest.com'
@@ -402,20 +402,32 @@ function CookieNotice() {
 }
 
 export default function Layout() {
-  const { pathname, search: query } = useLocation()
+  const { pathname, search: query, hash } = useLocation()
   const [menu, setMenu] = useState(false)
   const [search, setSearch] = useState(false)
   const { setOpen: setCartOpen } = useCart()
   const closeMenu = useCallback(() => setMenu(false), [])
   const closeSearch = useCallback(() => setSearch(false), [])
-  useEffect(() => { window.scrollTo(0, 0); track('PageView') }, [pathname])
+  useEffect(() => { track('PageView') }, [pathname])
+  // a new page starts at the top, or at its #section (e.g. #reviews) once that part has rendered
+  useEffect(() => {
+    const id = hash.slice(1)
+    if (!id) { window.scrollTo(0, 0); return }
+    let tries = 0
+    const t = setInterval(() => {
+      const el = document.getElementById(decodeURIComponent(id))
+      if (el) { el.scrollIntoView({ block: 'start' }); clearInterval(t) } else if (++tries > 40) clearInterval(t)
+    }, 100)
+    return () => clearInterval(t)
+  }, [pathname, hash])
   // any page change (a link inside an overlay, the browser's Back button) closes the menu, search and basket
   useEffect(() => { setMenu(false); setSearch(false); setCartOpen(false) }, [pathname, query, setCartOpen])
   // "/" opens search, like most shops
   useEffect(() => {
     const on = (e: KeyboardEvent) => {
       const t = e.target as HTMLElement
-      if (e.key === '/' && !['INPUT', 'TEXTAREA', 'SELECT'].includes(t.tagName) && !t.isContentEditable) { e.preventDefault(); setMenu(false); setSearch(true) }
+      // not while a dialog (size guide, basket…) is open: it would open behind it
+      if (e.key === '/' && !['INPUT', 'TEXTAREA', 'SELECT'].includes(t.tagName) && !t.isContentEditable && !overlayOpen()) { e.preventDefault(); setMenu(false); setSearch(true) }
     }
     document.addEventListener('keydown', on)
     return () => document.removeEventListener('keydown', on)

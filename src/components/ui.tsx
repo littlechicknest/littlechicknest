@@ -119,6 +119,8 @@ export function Accordion({ title, defaultOpen = false, children }: { title: str
 let locks = 0
 // open overlays, newest last: only the top one reacts to Escape and Tab
 const stack: object[] = []
+/** Is a dialog (basket, size guide, menu…) open right now? */
+export const overlayOpen = () => stack.length > 0
 export function useOverlay(open: boolean, onClose: () => void) {
   const ref = useRef<HTMLElement | null>(null)
   const close = useRef(onClose)
@@ -135,6 +137,8 @@ export function useOverlay(open: boolean, onClose: () => void) {
       const f = ref.current.querySelectorAll<HTMLElement>('a[href],button:not([disabled]),input:not([disabled]),select,textarea,[tabindex]:not([tabindex="-1"])')
       if (!f.length) return
       const first = f[0], last = f[f.length - 1]
+      // focus fell out (the focused control was removed, e.g. the last basket line): bring it back inside
+      if (!ref.current.contains(document.activeElement)) { e.preventDefault(); (e.shiftKey ? last : first).focus(); return }
       if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus() }
       else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus() }
     }

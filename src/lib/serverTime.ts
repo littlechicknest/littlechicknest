@@ -8,16 +8,22 @@ let offset = 0
 let synced: Promise<void> | null = null
 
 /** Asks the server what time it is (once per page load, or again after `force`) and remembers how far the device clock is off. */
-export function syncServerTime(force = false): Promise<void> {
+let syncing: Promise<boolean> | null = null
+/** Asks the server what time it is; resolves true once the device-clock offset is known. */
+export function syncServerTime(force = false): Promise<boolean> {
   if (force) synced = null
-  synced ??= (async () => {
+  if (synced && !force) return synced.then(() => true)
+  syncing ??= (async () => {
     const t0 = Date.now()
-    const { data, error } = await supabase.rpc('server_time')
+    const { data, error } = await supabase.rpc('server_time').then((r) => r, () => ({ data: null, error: true }))
     const t1 = Date.now()
-    if (!error && typeof data === 'string') offset = parseTime(data) - (t0 + t1) / 2 // the reply was made about half-way through the round trip
-    else synced = null // try again next time
+    syncing = null
+    if (error || typeof data !== 'string') return false // not known: try again later
+    offset = parseTime(data) - (t0 + t1) / 2 // the reply was made about half-way through the round trip
+    synced = Promise.resolve()
+    return true
   })()
-  return synced
+  return syncing
 }
 
 export const serverNow = () => Date.now() + offset
@@ -27,9 +33,11 @@ export function useCountdown(target: number | null): number | null {
   const [, tick] = useState(0)
   const [ready, setReady] = useState(false)
   useEffect(() => {
-    let active = true
-    syncServerTime().then(() => active && setReady(true))
-    return () => { active = false }
+    let active = true, timer: ReturnType<typeof setTimeout> | undefined
+    // without the server's time the countdown is not shown at all (a wrong phone clock could show minutes that don't exist)
+    const tryIt = () => syncServerTime().then((ok) => { if (!active) return; if (ok) setReady(true); else timer = setTimeout(tryIt, 10_000) })
+    tryIt()
+    return () => { active = false; clearTimeout(timer) }
   }, [])
   useEffect(() => {
     if (target == null) return

@@ -95,7 +95,7 @@ export const toLocal = (usd: number) => { const c = currency(); return c === 'US
 export const hasChosenCurrency = () => chosen !== null
 
 /** The delivery country decides the currency too: USA -> $, UK -> £, euro countries -> €, anywhere else -> $. A currency without a known rate is skipped. */
-export const followCountry = (country: string) => { const c = currencyOfCountry(country); if (rateOf(c) > 0) setCurrency(c) }
+export const followCountry = (country: string) => setCurrency(currencyOfCountry(country)) // currency() shows USD until the rate is known
 
 export function setCurrency(c: Currency) {
   chosen = c

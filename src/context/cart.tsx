@@ -36,6 +36,8 @@ type CartState = {
   setQuantity: (key: string, qty: number) => void
   remove: (key: string) => void
   clear: () => void
+  /** takes the paid-for quantities out of the basket, keeping anything added since */
+  removeBought: (bought: CartLine[]) => void
 }
 
 const CartContext = createContext<CartState | null>(null)
@@ -46,6 +48,10 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const { products, error } = useProducts()
   useCurrency() // the subtotal below follows the shown currency, so this provider re-renders when it changes
   const clear = useCallback(() => setLines([]), [])
+  const removeBought = useCallback((bought: CartLine[]) => setLines((prev) => prev.flatMap((l) => {
+    const paid = bought.filter((b) => lineKey(b) === lineKey(l)).reduce((n, b) => n + (Number(b.quantity) || 0), 0)
+    return l.quantity - paid > 0 ? [{ ...l, quantity: l.quantity - paid }] : []
+  })), [])
 
   useEffect(() => {
     try { localStorage.setItem(STORAGE_KEY, JSON.stringify(lines)) } catch { /* storage blocked */ }
@@ -94,6 +100,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
         prev.map((l) => (lineKey(l) === key ? { ...l, quantity: Math.max(1, Math.min(MAX_QTY, qty)) } : l))),
     remove: (key) => setLines((prev) => prev.filter((l) => lineKey(l) !== key)),
     clear,
+    removeBought,
   }
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>
 }

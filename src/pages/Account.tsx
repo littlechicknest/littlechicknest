@@ -56,7 +56,7 @@ export function AccountShell({ title, children, crumbs }: { title: string; child
 }
 
 type Order = Tables<'orders'>
-const LIST_COLS = 'id,created_at,status,total_amount,items,is_test,shipping_method,tracking_number'
+const LIST_COLS = 'id,created_at,status,total_amount,currency,items,is_test,shipping_method,tracking_number'
 
 export function Account() {
   useTitle('My account')
@@ -64,16 +64,19 @@ export function Account() {
   const { ids } = useWishlist()
   const [orders, setOrders] = useState<Order[] | null>(null)
   const [ordersFailed, setOrdersFailed] = useState(false)
+  const [counts, setCounts] = useState<{ all: number; active: number } | null>(null)
   useEffect(() => {
-    supabase.from('orders').select(LIST_COLS).neq('status', 'pending').order('created_at', { ascending: false }).limit(50)
+    supabase.from('orders').select(LIST_COLS).neq('status', 'pending').order('created_at', { ascending: false }).limit(1)
       .then(({ data, error }) => (error ? setOrdersFailed(true) : setOrders((data ?? []) as Order[])))
+    // the tiles count every order, not just the ones shown
+    supabase.from('orders').select('status', { count: 'exact' }).neq('status', 'pending').limit(5000)
+      .then(({ data, count, error }) => { if (!error) setCounts({ all: count ?? data?.length ?? 0, active: (data ?? []).filter((o) => ['paid', 'processing', 'printing', 'shipped'].includes(o.status)).length }) })
   }, [])
   const first = profile?.full_name?.split(' ')[0]
-  const active = orders?.filter((o) => ['paid', 'processing', 'printing', 'shipped'].includes(o.status)).length ?? 0
   const latest = orders?.[0]
   const stats: [string, string | number, string][] = [
-    ['Orders', orders?.length ?? '–', '/orders'],
-    ['On the way', orders ? active : '–', '/orders?filter=active'],
+    ['Orders', counts?.all ?? '–', '/orders'],
+    ['On the way', counts?.active ?? '–', '/orders?filter=active'],
     ['Wishlist', ids.length, '/wishlist'],
   ]
 
@@ -129,6 +132,7 @@ export function Addresses() {
 
   const save = async (e: FormEvent) => {
     e.preventDefault()
+    setError(null)
     setBusy(true)
     const clean = Object.fromEntries(Object.entries(a).map(([k, v]) => [k, v.trim()])) as Address
     const { error } = await supabase.from('profiles').update({ default_address: clean as unknown as Json }).eq('id', session!.user.id)

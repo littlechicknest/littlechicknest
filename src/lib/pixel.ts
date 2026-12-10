@@ -13,12 +13,16 @@ function wpConsent(): boolean | null {
 }
 
 /** true = accepted, false = rejected, null = not asked yet */
+let memo: boolean | null = null // this page's answer, in case storage is blocked
+const cookieConsent = () => { const m = document.cookie.match(/(?:^|; )lcn-ads-consent=(yes|no)/); return m ? m[1] === 'yes' : null }
+
 export function adConsent(): boolean | null {
+  if (memo !== null) return memo
   try {
     const v = localStorage.getItem(CONSENT_KEY)
     if (v) return v === 'yes'
   } catch { /* storage blocked */ }
-  return wpConsent()
+  return cookieConsent() ?? wpConsent()
 }
 
 function load() {
@@ -34,7 +38,10 @@ function load() {
 }
 
 export function setAdConsent(yes: boolean) {
+  memo = yes
   try { localStorage.setItem(CONSENT_KEY, yes ? 'yes' : 'no') } catch { /* storage blocked */ }
+  // a cookie too, so the choice outlives a reload even when local storage is blocked (it also beats the WordPress banner's answer)
+  document.cookie = `lcn-ads-consent=${yes ? 'yes' : 'no'}; path=/; max-age=${60 * 60 * 24 * 365}; SameSite=Lax`
   if (yes) { load(); track('PageView') }
   else if (window.fbq) location.reload() // drop the loaded pixel
 }

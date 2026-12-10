@@ -1,5 +1,5 @@
 import { Clock, Mail, MapPin, Send } from 'lucide-react'
-import { useState, type FormEvent } from 'react'
+import { useEffect, useState, type FormEvent } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { Alert, Breadcrumbs, Field, useTitle } from '../components/ui'
 import { useAuth } from '../context/auth'
@@ -18,12 +18,17 @@ export default function Contact() {
     name: profile?.full_name ?? '', email: session?.user.email ?? '', topic: order ? TOPICS[0] : TOPICS[3],
     message: order ? `Order ${order}: ` : '', website: '',
   })
-  const [state, setState] = useState<'idle' | 'busy' | 'done' | 'error'>('idle')
+  const [state, setState] = useState<'idle' | 'busy' | 'done' | 'error' | 'blank'>('idle')
+  // signed-in details arrive after the first render on a direct visit: fill only what is still empty
+  useEffect(() => {
+    setForm((f) => ({ ...f, name: f.name || profile?.full_name || '', email: f.email || session?.user.email || '' }))
+  }, [profile, session])
   const [sent, setSent] = useState({ name: '', email: '' }) // what was submitted, even if edited while sending
 
   const submit = async (e: FormEvent) => {
     e.preventDefault()
     if (form.website) return setState('done') // honeypot: bots fill hidden fields
+    if (!form.name.trim() || !form.message.trim()) return setState('blank')
     setState('busy')
     setSent({ name: form.name, email: form.email.trim() })
     const { error } = await supabase.from('contact_messages').insert({
@@ -80,6 +85,7 @@ export default function Contact() {
               <Field label="What’s it about?"><select className="input" value={form.topic} onChange={set('topic')}>{TOPICS.map((t) => <option key={t}>{t}</option>)}</select></Field>
               <Field label="Message"><textarea className="input" required rows={5} maxLength={4900} placeholder="How can we help you?" value={form.message} onChange={set('message')} /></Field>
               <input type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden className="hidden" value={form.website} onChange={set('website')} />
+              {state === 'blank' && <Alert>Please add your name and a message.</Alert>}
               {state === 'error' && <Alert>Could not send your message. Please check your details and try again.</Alert>}
               <button className="btn-primary w-full" disabled={state === 'busy'}><Send className="size-4" aria-hidden /> {state === 'busy' ? 'Sending…' : 'Send'}</button>
             </form>

@@ -151,7 +151,7 @@ export function OrderDetail() {
         {order.is_test && <TestBadge />}
         <StatusBadge status={order.status} />
         <div className="no-print ml-auto flex gap-2">
-          <button type="button" onClick={() => { navigator.clipboard?.writeText(num); toast('Order number copied') }} className="btn-ghost min-h-9 px-3 py-1.5 normal-case tracking-normal"><Copy className="size-4" aria-hidden /> Copy number</button>
+          <button type="button" onClick={() => { (navigator.clipboard ? navigator.clipboard.writeText(num) : Promise.reject(new Error('no clipboard'))).then(() => toast('Order number copied'), () => toast(`Couldn’t copy. Your order number is ${num}`)) }} className="btn-ghost min-h-9 px-3 py-1.5 normal-case tracking-normal"><Copy className="size-4" aria-hidden /> Copy number</button>
           <button type="button" onClick={() => window.print()} className="btn-ghost min-h-9 px-3 py-1.5 normal-case tracking-normal"><Printer className="size-4" aria-hidden /> Receipt</button>
         </div>
       </div>

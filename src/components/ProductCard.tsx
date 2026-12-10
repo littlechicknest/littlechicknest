@@ -13,7 +13,8 @@ const LOADED_AT = Date.now()
  *  `look` shows a Unisex product on a man or a woman (the Men / Women pages). */
 export function ProductCard({ product, priority = false, color: asked, look }: { product: Product; priority?: boolean; color?: string; look?: Look }) {
   // on a man / woman, a Unisex card opens in a colour that has such pictures (Gelato's plain mockup is never the thumbnail)
-  const color = asked && (!look || product.variants.find((v) => v.color === asked)?.[look]?.length) ? asked : lookColor(product, look) ?? asked
+  // a colour the shopper asked for (filter or search) always wins, if the product comes in it
+  const color = asked && product.variants.some((v) => v.color === asked) ? asked : lookColor(product, look) ?? asked
   const { has, toggle } = useWishlist()
   const { add } = useCart()
   useCurrency()

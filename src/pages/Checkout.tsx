@@ -12,8 +12,8 @@ import {
   asAddress, asItems, countryName, COUNTRIES, deliveryWindow, EMPTY_ADDRESS, formatLine, formatMoney, formatOrder, holdText, orderNumber, productImage, shippingCost, zoneOf, type Address,
 } from '../lib/shop'
 import { functionErrorBody, supabase } from '../lib/supabase'
-import { currency, detectedCountry, followCountry, hasChosenCurrency, money, round2, toLocal, useCurrency } from '../lib/currency'
-import { refreshRates, useRates, useShopConfigState } from '../lib/useProducts'
+import { detectedCountry, followCountry, hasChosenCurrency, money, round2, toLocal, useCurrency } from '../lib/currency'
+import { refreshPrices, useRates, useShopConfigState } from '../lib/useProducts'
 
 type Method = 'standard' | 'express'
 const REQUIRED: (keyof Address)[] = ['name', 'line1', 'city', 'postal_code', 'country']
@@ -22,6 +22,8 @@ const STATE_CODE = ['US', 'CA', 'AU']
 const STEPS = ['Basket', 'Details', 'Payment', 'Done']
 // set when this browser leaves for Stripe; the confirmation page empties the basket once and removes it
 const PAYING_KEY = 'lcn-paying'
+type Paying = { at: number; lines: { product_id: string; color: string | null; size: string | null; quantity: number }[] }
+const readPaying = (): Paying | null => { try { const p = JSON.parse(localStorage.getItem(PAYING_KEY) ?? 'null'); return p && typeof p.at === 'number' && Array.isArray(p.lines) ? p : null } catch { return null } }
 // the delivery country starts as the one the browser's region points to (when we deliver there as a listed country)
 const START_ADDRESS: Address = { ...EMPTY_ADDRESS, country: COUNTRIES.some(([c]) => c === detectedCountry) ? detectedCountry! : EMPTY_ADDRESS.country }
 
@@ -49,7 +51,7 @@ export default function Checkout() {
   const { cfg: anyCfg, fresh, failed: cfgFailed } = useShopConfigState()
   const cfg = fresh ? anyCfg : null
   const cur = useCurrency()
-  const { fresh: ratesFresh } = useRates()
+  const { fresh: ratesFresh, failed: ratesFailed, retry: retryRates } = useRates()
   // dollars need no exchange rate; pounds and euros need today's, or the total could differ from what the server charges
   const ratesReady = cur === 'USD' || ratesFresh
   const navigate = useNavigate()
@@ -83,6 +85,8 @@ export default function Checkout() {
       })
   }, [session, profile, authLoading])
   useEffect(() => { uidRef.current = session?.user.id }, [session])
+  // back on this page = any Stripe checkout started earlier was abandoned: its marker must not clear the basket later
+  useEffect(() => { try { localStorage.removeItem(PAYING_KEY) } catch { /* storage blocked */ } }, [])
 
   // delivery is priced by the country it goes to and the number of items (same rule as the server)
   const parcelItems = rows.reduce((n, r) => n + r.quantity, 0)
@@ -116,6 +120,8 @@ export default function Checkout() {
       return
     }
     if (!cfg || noDelivery || !ratesReady) return
+    // the total and its currency are taken together, now: a currency switch while saving the address can't mix them
+    const payCur = cur, payTotal = total
     setBusy(true)
     const clean = Object.fromEntries(Object.entries(addr).map(([k, v]) => [k, v.trim()])) as Address
     if (save && !profileFailed) {
@@ -132,18 +138,18 @@ export default function Checkout() {
       navigate(`/checkout/success?order=${data}`, { replace: true })
       return
     }
-    track('InitiateCheckout', { content_ids: rows.map((r) => r.product_id), content_type: 'product', num_items: rows.reduce((n, r) => n + r.quantity, 0), value: total, currency: cur })
+    track('InitiateCheckout', { content_ids: rows.map((r) => r.product_id), content_type: 'product', num_items: rows.reduce((n, r) => n + r.quantity, 0), value: payTotal, currency: payCur })
     // the server converts the prices itself and refuses if its total is not the one on this page (409 price_changed)
-    const { data, error } = await supabase.functions.invoke<{ url: string }>('create-checkout-session', { body: { items, address: clean, shipping_method: method, currency: currency(), expected_total: total } })
+    const { data, error } = await supabase.functions.invoke<{ url: string }>('create-checkout-session', { body: { items, address: clean, shipping_method: method, currency: payCur, expected_total: payTotal } })
     if (error || !data?.url) {
       const body = error ? await functionErrorBody(error) : null
-      if (body?.code === 'price_changed') void refreshRates() // the page then shows the new total
+      if (body?.code === 'price_changed') void refreshPrices() // new product prices and rates: the page then shows the new total
       setBusy(false)
       return setError(body?.error ?? (error instanceof Error ? error.message : null) ?? 'Could not start checkout.')
     }
     // only ever leave the site for Stripe's hosted checkout
     if (!/^https:\/\/checkout\.stripe\.com\//.test(data.url)) { setBusy(false); return setError('Unexpected checkout address.') }
-    try { localStorage.setItem(PAYING_KEY, '1') } catch { /* storage blocked: basket is then kept after payment */ }
+    try { localStorage.setItem(PAYING_KEY, JSON.stringify({ at: Date.now(), lines: items } satisfies Paying)) } catch { /* storage blocked: basket is then kept after payment */ }
     window.location.assign(data.url)
   }
 
@@ -289,7 +295,9 @@ export default function Checkout() {
                 {busy ? 'Placing your order…' : cfg?.checkout_mode === 'live' ? `Continue to secure payment · ${money(total)}` : `Place test order · ${money(total)}`}
               </button>
               {!cfg && <p className="mt-2 text-center text-[13px] text-muted" role="status">{cfgFailed ? 'We couldn’t load delivery prices. Please refresh the page.' : 'Loading delivery prices…'}</p>}
-              {cfg && !ratesReady && <p className="mt-2 text-center text-[13px] text-muted" role="status">Getting today’s exchange rate…</p>}
+              {cfg && !ratesReady && (ratesFailed
+                ? <p className="mt-2 text-center text-[13px] text-muted" role="status">We couldn’t get today’s exchange rate. <button type="button" onClick={retryRates} className="font-medium text-orange-2 underline underline-offset-2">Try again</button></p>
+                : <p className="mt-2 text-center text-[13px] text-muted" role="status">Getting today’s exchange rate…</p>)}
               <p className="text-center text-xs text-muted">By placing your order you agree to our <Link to="/terms" className="underline">Terms</Link> and <Link to="/privacy-policy" className="underline">Privacy Policy</Link>.</p>
               </fieldset>
             </form>
@@ -306,7 +314,7 @@ export function CheckoutSuccess() {
   useTitle('Thank you!')
   const [params] = useSearchParams()
   const id = params.get('order')
-  const { clear } = useCart()
+  const { removeBought } = useCart()
   const [order, setOrder] = useState<Order | null | undefined>(id ? undefined : null)
 
   // empty the basket once, for the Stripe checkout this browser just started and only after payment is confirmed;
@@ -315,12 +323,15 @@ export function CheckoutSuccess() {
   useEffect(() => {
     if (!confirmed) return
     try {
-      if (localStorage.getItem(PAYING_KEY)) {
-        localStorage.removeItem(PAYING_KEY); clear()
+      const paying = readPaying()
+      // only the checkout this browser just started (an older order's confirmation never touches the basket),
+      // and only the items that were paid for (something added in another tab meanwhile stays)
+      if (paying && new Date(order.created_at).getTime() >= paying.at - 5 * 60_000) {
+        localStorage.removeItem(PAYING_KEY); removeBought(paying.lines)
         track('Purchase', { value: Number(order.total_amount), currency: order.currency.toUpperCase(), content_type: 'product' }, order.id) // once, in the browser that paid
       }
     } catch { /* storage blocked */ }
-  }, [confirmed, clear, order])
+  }, [confirmed, removeBought, order])
   // fetch again without blanking the page (after a cancel, or while an order is being placed with Gelato)
   const reload = useCallback(() => {
     if (!id) return

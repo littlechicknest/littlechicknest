@@ -49,16 +49,21 @@ function loadRates(): Promise<boolean> {
 
 /** Fetches the rates again (after the server says a price changed). */
 export const refreshRates = () => { ratesLoad = null; return loadRates() }
+/** Fetches prices and rates again (after the server says a price changed): every mounted hook gets the new catalog. */
+export const refreshPrices = () => { cache = null; ratesLoad = null; return load().then(() => true, () => false) }
 
 /** Loads the currency rates once per page load. `fresh` = the server's current rates are in (checkout waits for it). */
 export function useRates() {
   const [fresh, setFresh] = useState(false)
+  const [failed, setFailed] = useState(false)
+  const [attempt, setAttempt] = useState(0)
   useEffect(() => {
     let active = true
-    loadRates().then((v) => active && setFresh(v))
+    setFailed(false)
+    loadRates().then((v) => { if (active) { setFresh(v); setFailed(!v) } })
     return () => { active = false }
-  }, [])
-  return { fresh, hasRates: availableCurrencies().length > 1 }
+  }, [attempt])
+  return { fresh, failed, retry: () => setAttempt((n) => n + 1), hasRates: availableCurrencies().length > 1 }
 }
 
 const CONFIG_KEY = 'lcn-config-v2'
