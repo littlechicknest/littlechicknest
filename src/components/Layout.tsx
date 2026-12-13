@@ -102,7 +102,7 @@ function MobileMenu({ open, onClose }: { open: boolean; onClose: () => void }) {
       <button type="button" tabIndex={-1} aria-label="Close menu" className="absolute inset-0 animate-fade-in bg-olive/40" onClick={onClose} />
       <div ref={(el) => { ref.current = el }} className="absolute inset-y-0 left-0 flex w-[86%] max-w-xs animate-slide-in-left flex-col overflow-y-auto bg-cream-2 px-4 pt-4 pb-6 shadow-2xl">
         <div className="mb-4 flex items-center justify-between">
-          <Logo className="h-14" />
+          <a href={`${MAIN_SITE}/`} aria-label="Little Chick Nest home page"><Logo className="h-14" /></a>
           <button type="button" onClick={onClose} className="rounded-full p-2 text-olive hover:bg-white" aria-label="Close menu"><X className="size-6" aria-hidden /></button>
         </div>
         <nav aria-label="Shop"><NavList items={NAV} onPick={onClose} /><div className="my-3 border-t border-sand" /><NavList items={NAV_2} onPick={onClose} /></nav>
@@ -253,10 +253,11 @@ function TopBar({ onMenu, onSearch }: { onMenu: () => void; onSearch: () => void
     <header className="sticky top-0 z-40 border-b border-line bg-cream/90 backdrop-blur-md">
       <div className="container-x flex h-16 items-center gap-2 lg:h-[76px] lg:gap-6">
         <button type="button" onClick={onMenu} className={`${iconBtn} -ml-2 lg:hidden`} aria-label="Open menu"><Menu className="size-6" aria-hidden /></button>
-        <Link to="/" className="flex shrink-0 items-center gap-3" aria-label="Little Chick Nest Shop home">
-          <Logo className="h-12 lg:h-16" />
-          <span className="script hidden text-2xl lg:block">Shop</span>
-        </Link>
+        {/* the logo always goes to the main website's home page (client request); "Shop" goes to the shop's home */}
+        <div className="flex shrink-0 items-center gap-3">
+          <a href={`${MAIN_SITE}/`} aria-label="Little Chick Nest home page"><Logo className="h-12 lg:h-16" /></a>
+          <Link to="/" className="script hidden text-2xl lg:block" aria-label="Shop home">Shop</Link>
+        </div>
         {/* back to the main website (same tab: it is the same site) */}
         <a href={`${MAIN_SITE}/`} className="hidden shrink-0 items-center gap-1.5 rounded-full border sm:inline-flex border-olive/25 bg-paper px-3 py-2 text-[13px] font-semibold text-olive transition hover:border-orange hover:text-orange-2" aria-label="Back to the Little Chick Nest home page">
           <ArrowLeft className="size-4" aria-hidden /> Home
@@ -351,7 +352,7 @@ function Footer() {
       <div className="mt-10 bg-cream-2">
         <div className="container-x grid grid-cols-1 gap-10 py-12 md:grid-cols-[1.4fr_repeat(3,1fr)]">
           <div className="space-y-3">
-            <Logo className="h-24" />
+            <a href={`${MAIN_SITE}/`} className="inline-block" aria-label="Little Chick Nest home page"><Logo className="h-24" /></a>
             <p className="max-w-xs text-sm text-muted">The official shop of Little Chick Nest. Wear it. Love it. Support our flock.</p>
             <p className="max-w-xs text-[13px] text-muted">Our products are <strong className="font-semibold text-ink/80">Gelato print-on-demand products</strong>. Every order is placed with Gelato, who print and ship it to you. We don’t make the products ourselves.</p>
             <a href={MAIN_SITE} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-sm font-semibold text-orange-2 hover:text-orange">Visit littlechicknest.com <ArrowUpRight className="size-4" aria-hidden /></a>
