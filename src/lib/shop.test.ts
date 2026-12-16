@@ -141,6 +141,6 @@ describe('hidden Unisex category', () => {
 
 it('keeps supplier sales lines out of product text', () => {
   expect(ownWords('-  Made to Order: Printed on demand with no minimums.\n-  Material: 100% cotton')).toBe('-  Made to Order: Made just for you.\n-  Material: 100% cotton')
-  expect(ownWords('A soft print-on-demand tee by Gelato')).toBe('A soft made just for you tee by Little Chick Nest')
+  expect(ownWords('A soft print-on-demand tee by Gelato')).toBe('A soft made-to-order tee by Little Chick Nest')
   expect(ownWords('Soft cotton, printed in full colour.')).toBe('Soft cotton, printed in full colour.')
 })

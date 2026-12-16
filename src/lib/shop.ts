@@ -246,7 +246,7 @@ export const matchVariant = (p: Pick<Product, 'variants'>, wanted: string[]) => 
 }
 
 /** Product text comes from the supplier's catalogue; their sales lines are not ours ("Made to Order: Printed on demand with no minimums."). */
-export const ownWords = (text: string) => text.replace(/\b(printed|print|made)[ -]on[ -]demand( with no minimums)?/gi, 'made just for you').replace(/(^|[:.!?]\s+|\n-?\s*)made just for you/g, '$1Made just for you').replace(/\bgelato\b/gi, 'Little Chick Nest')
+export const ownWords = (text: string) => text.replace(/\bprint[ -]on[ -]demand\b/gi, 'made-to-order').replace(/\b(printed|made)[ -]on[ -]demand( with no minimums)?/gi, 'made just for you').replace(/(^|[:.!?]\s+|\n-?\s*)made just for you/g, '$1Made just for you').replace(/\bgelato\b/gi, 'Little Chick Nest')
 
 /** Every word of the search must appear, in any order ("red hoodie"). */
 export const matchesSearch = (p: Pick<Product, 'title' | 'description' | 'category' | 'variants'>, query: string) => {
