@@ -196,8 +196,8 @@ export default function Checkout() {
       </div>
       <ul className="mt-4 space-y-2 px-1 text-[13px] text-muted">
         <li className="flex items-center gap-2"><ShieldCheck className="size-4 text-olive" aria-hidden /> Secure, encrypted checkout by Stripe</li>
-        <li className="flex items-start gap-2"><PackageCheck className="mt-0.5 size-4 shrink-0 text-olive" aria-hidden /> <span>Every item is a <strong className="font-semibold text-ink/80">Gelato</strong> print-on-demand product. Your order is placed with Gelato, who print and ship it. We don’t make the products ourselves.</span></li>
-        {cfg?.checkout_mode === 'live' && cfg.cancel_minutes > 0 && <li className="flex items-start gap-2"><Clock className="mt-0.5 size-4 shrink-0 text-olive" aria-hidden /> <span>Changed your mind? Cancel for a full refund within {holdText(cfg.cancel_minutes)} of paying, before it is placed with Gelato.</span></li>}
+        <li className="flex items-start gap-2"><PackageCheck className="mt-0.5 size-4 shrink-0 text-olive" aria-hidden /> <span>Every item is <strong className="font-semibold text-ink/80">made to order</strong>, just for you, and shipped with tracking.</span></li>
+        {cfg?.checkout_mode === 'live' && cfg.cancel_minutes > 0 && <li className="flex items-start gap-2"><Clock className="mt-0.5 size-4 shrink-0 text-olive" aria-hidden /> <span>Changed your mind? Cancel for a full refund within {holdText(cfg.cancel_minutes)} of paying, before we start making it.</span></li>}
         <li className="flex items-center gap-2"><Mail className="size-4 text-olive" aria-hidden /> Questions? <Link to="/contact" className="underline">Contact us</Link></li>
       </ul>
     </aside>
@@ -218,7 +218,7 @@ export default function Checkout() {
             <div className="card p-6 sm:p-8">
               <p className="script text-2xl">Almost there</p>
               <h2 className="text-2xl">Sign in to check out</h2>
-              <p className="mt-2 text-muted">An account lets you track your order from the print room to your door, and saves your address for next time. It takes under a minute.</p>
+              <p className="mt-2 text-muted">An account lets you track your order all the way to your door, and saves your address for next time. It takes under a minute.</p>
               <div className="mt-6 flex flex-wrap gap-3">
                 <Link to="/login?next=/checkout" className="btn-primary">Sign in</Link>
                 <Link to="/login?next=/checkout&mode=signup" className="btn-ghost">Create an account</Link>
@@ -282,7 +282,7 @@ export default function Checkout() {
                   <div className="rounded-xl border border-line bg-cream-2/50 p-4">
                     <p className="flex items-center gap-2 font-semibold text-olive"><CreditCard className="size-4" aria-hidden /> Card, Apple Pay or Google Pay</p>
                     <p className="mt-1 text-sm text-ink/75">You’ll pay <strong>{money(total)}</strong> on Stripe’s secure page and come straight back here. We never see your card details.</p>
-                    {cfg && cfg.cancel_minutes > 0 && <p className="mt-2 flex items-start gap-2 text-sm text-ink/75"><Clock className="mt-0.5 size-4 shrink-0 text-olive" aria-hidden /><span>After you pay we hold your order for <strong>{holdText(cfg.cancel_minutes)}</strong>. You can cancel it for a full refund until then. After that it is placed with <strong>Gelato</strong>, our print-on-demand partner, who print and ship it. You will see the exact time on your order.</span></p>}
+                    {cfg && cfg.cancel_minutes > 0 && <p className="mt-2 flex items-start gap-2 text-sm text-ink/75"><Clock className="mt-0.5 size-4 shrink-0 text-olive" aria-hidden /><span>After you pay we hold your order for <strong>{holdText(cfg.cancel_minutes)}</strong>. You can cancel it for a full refund until then. After that we start making it. You will see the exact time on your order.</span></p>}
                   </div>
                 )}
                 <div className="mt-3 flex gap-1.5" aria-hidden>{['VISA', 'MC', 'AMEX', 'Pay', 'G Pay'].map((c) => <span key={c} className="rounded border border-sand bg-paper px-1.5 py-0.5 text-[10px] font-bold text-olive">{c}</span>)}</div>
@@ -400,7 +400,7 @@ export function CheckoutSuccess() {
               <OrderProgress status={order.status} />
               <CancelWindow order={order} onChanged={reload} />
               <div className="rounded-xl bg-orange-soft/50 p-4 text-sm"><Truck className="mr-2 inline size-4 text-orange-2" aria-hidden />Estimated delivery <strong>{deliveryWindow(order.shipping_method === 'express' ? 'express' : 'standard', new Date(order.created_at))}</strong></div>
-              <p className="text-[13px] text-muted">Your items are <strong className="font-semibold text-ink/80">Gelato print-on-demand products</strong>: Gelato makes them and ships them to you.</p>
+              <p className="text-[13px] text-muted">Your items are <strong className="font-semibold text-ink/80">made to order</strong>, just for you.</p>
               <div className="grid grid-cols-1 gap-6 sm:grid-cols-[minmax(0,1fr)_220px]">
                 <ul className="divide-y divide-line">{items.map((it, i) => <ItemRow key={i} it={it} currency={order.currency} />)}</ul>
                 <div className="space-y-4">

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { addBusinessDays, asVariants, asZones, cheapestDelivery, categoryLabel, categoryLink, colorFamily, DEFAULT_CONFIG, imgSrc, inCategory, lookColor, lookInSearch, looksOf, matchesSearch, matchVariant, modelLink, priceLabel, priceOf, productImages, safeUrl, searchFor, shippingCost, sizeText, startLook, wantedColors } from './shop'
+import { addBusinessDays, asVariants, asZones, cheapestDelivery, categoryLabel, categoryLink, colorFamily, DEFAULT_CONFIG, imgSrc, inCategory, lookColor, lookInSearch, looksOf, matchesSearch, matchVariant, modelLink, ownWords, priceLabel, priceOf, productImages, safeUrl, searchFor, shippingCost, sizeText, startLook, wantedColors } from './shop'
 
 describe('colours', () => {
   const p = { title: 'Hoodie', description: '', category: 'Men', images: [], variants: [
@@ -137,4 +137,10 @@ describe('hidden Unisex category', () => {
     expect(categoryLink('Unisex', false)).toEqual({ label: "Men's & Women's", to: '/shop' })
     expect(categoryLink('Kids', false)).toEqual({ label: "Kids'", to: '/shop?category=Kids' })
   })
+})
+
+it('keeps supplier sales lines out of product text', () => {
+  expect(ownWords('-  Made to Order: Printed on demand with no minimums.\n-  Material: 100% cotton')).toBe('-  Made to Order: Made just for you.\n-  Material: 100% cotton')
+  expect(ownWords('A soft print-on-demand tee by Gelato')).toBe('A soft made-to-order tee by Little Chick Nest')
+  expect(ownWords('Soft cotton, printed in full colour.')).toBe('Soft cotton, printed in full colour.')
 })

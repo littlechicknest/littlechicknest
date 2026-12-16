@@ -43,7 +43,7 @@ export function Orders() {
   return (
     <AccountShell title="My orders">
       {error ? <Alert>Could not load your orders. Please refresh.</Alert> : !orders ? <Spinner /> : orders.length === 0 ? (
-        <Empty title="No orders yet"><p>When you place an order, you’ll be able to follow it here from the print room to your door.</p><Link to="/shop" className="btn-primary mt-4">Start shopping</Link></Empty>
+        <Empty title="No orders yet"><p>When you place an order, you’ll be able to follow it here all the way to your door.</p><Link to="/shop" className="btn-primary mt-4">Start shopping</Link></Empty>
       ) : (
         <>
           <div className="mb-5 flex flex-wrap items-center gap-3">

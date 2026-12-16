@@ -1,6 +1,6 @@
 # Little Chick Nest Shop
 
-The official print-on-demand shop for [Little Chick Nest](https://littlechicknest.com), live at https://littlechicknest.github.io/littlechicknest/. A static React site on GitHub Pages that talks to Supabase.
+The official shop of [Little Chick Nest](https://littlechicknest.com), live at https://littlechicknest.github.io/littlechicknest/. A static React site on GitHub Pages that talks to Supabase.
 
 The admin panel, database migrations and Edge Functions live in [littlechicknest/admin](https://github.com/littlechicknest/admin). Setup, payments, Gelato and security notes are in its README.
 
