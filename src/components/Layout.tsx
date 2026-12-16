@@ -177,7 +177,7 @@ function SearchDialog({ open, onClose }: { open: boolean; onClose: () => void })
 
 const MESSAGES = [
   'Every order helps care for our little flock',
-  'Printed to order by Gelato in 2–4 working days, less waste',
+  'Made to order in 2–4 working days, less waste',
 ]
 function AnnouncementBar() {
   const cfg = useShopConfig()
@@ -292,7 +292,7 @@ function TopBar({ onMenu, onSearch }: { onMenu: () => void; onSearch: () => void
 export function TrustBadges() {
   const items = [
     ['Ok', '100% secure payment'],
-    ['2–4', 'Days to print'],
+    ['2–4', 'Days to make'],
     ['Safe', 'Privacy protected'],
     ['Hi', 'Support that matters'],
   ]
@@ -340,6 +340,23 @@ function Newsletter() {
   )
 }
 
+// the icon set has no brand logos, so these four are drawn here
+const SOCIAL: [string, string, string][] = [
+  ['Facebook', 'https://www.facebook.com/profile.php?id=61597530832028', 'M14 21v-7.5h2.7l.5-3.2H14V8.4c0-1 .4-1.8 1.8-1.8h1.5V3.8c-.4-.1-1.2-.2-2.1-.2-2.6 0-4.2 1.5-4.2 4.3v2.4H8.2v3.2H11V21'],
+  ['Instagram', 'https://www.instagram.com/littlechicknest', 'M8 3h8a5 5 0 0 1 5 5v8a5 5 0 0 1-5 5H8a5 5 0 0 1-5-5V8a5 5 0 0 1 5-5zM12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM17.5 6.5h.01'],
+  ['TikTok', 'https://www.tiktok.com/@little.chicknest', 'M14 3v11.5a3.5 3.5 0 1 1-3-3.46M14 3c.5 2.6 2.4 4.4 5 4.6'],
+  ['YouTube', 'https://www.youtube.com/@littlechicknest', 'M6.5 5.5h11a4 4 0 0 1 4 4v5a4 4 0 0 1-4 4h-11a4 4 0 0 1-4-4v-5a4 4 0 0 1 4-4zM10 9.5l5 2.5-5 2.5z'],
+]
+const Social = () => (
+  <ul className="flex gap-2 pt-1">
+    {SOCIAL.map(([name, href, d]) => (
+      <li key={name}><a href={href} target="_blank" rel="noopener noreferrer" aria-label={`Little Chick Nest on ${name}`} className="grid size-10 place-items-center rounded-full border border-olive/25 text-olive transition hover:border-orange hover:text-orange-2">
+        <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d={d} /></svg>
+      </a></li>
+    ))}
+  </ul>
+)
+
 function Footer() {
   const cols: [string, [string, string][]][] = [
     ['Shop', [['/shop?category=Men', "Men's"], ['/shop?category=Women', "Women's"], ['/shop?category=Kids', "Kids'"], ['/shop?category=Accessories', 'Accessories'], ['/shop', 'Shop all']]],
@@ -354,8 +371,9 @@ function Footer() {
           <div className="space-y-3">
             <a href={`${MAIN_SITE}/`} className="inline-block" aria-label="Little Chick Nest home page"><Logo className="h-24" /></a>
             <p className="max-w-xs text-sm text-muted">The official shop of Little Chick Nest. Wear it. Love it. Support our flock.</p>
-            <p className="max-w-xs text-[13px] text-muted">Our products are <strong className="font-semibold text-ink/80">Gelato print-on-demand products</strong>. Every order is placed with Gelato, who print and ship it to you. We don’t make the products ourselves.</p>
-            <a href={MAIN_SITE} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-sm font-semibold text-orange-2 hover:text-orange">Visit littlechicknest.com <ArrowUpRight className="size-4" aria-hidden /></a>
+            <p className="max-w-xs text-[13px] text-muted">Every piece is made to order, just for you, and shipped with tracking.</p>
+            <a href={`${MAIN_SITE}/`} className="inline-flex items-center gap-1 text-sm font-semibold text-orange-2 hover:text-orange">Visit littlechicknest.com <ArrowUpRight className="size-4" aria-hidden /></a>
+            <Social />
           </div>
           {cols.map(([title, links]) => (
             <nav key={title} aria-label={title}>

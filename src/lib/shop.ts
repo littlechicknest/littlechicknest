@@ -245,6 +245,9 @@ export const matchVariant = (p: Pick<Product, 'variants'>, wanted: string[]) => 
   return hits.find((v) => v.images.length) ?? hits[0]
 }
 
+/** Product text comes from the supplier's catalogue; their sales lines are not ours ("Made to Order: Printed on demand with no minimums."). */
+export const ownWords = (text: string) => text.replace(/\b(printed|print|made)[ -]on[ -]demand( with no minimums)?/gi, 'made just for you').replace(/(^|[:.!?]\s+|\n-?\s*)made just for you/g, '$1Made just for you').replace(/\bgelato\b/gi, 'Little Chick Nest')
+
 /** Every word of the search must appear, in any order ("red hoodie"). */
 export const matchesSearch = (p: Pick<Product, 'title' | 'description' | 'category' | 'variants'>, query: string) => {
   const text = [p.title, p.description, p.category, ...p.variants.flatMap((v) => [v.color, colorFamily(v.color)])].join(' ').toLowerCase()
@@ -272,10 +275,10 @@ export const STATUS_LABEL: Record<string, string> = {
   refunded: 'Refunded',
 }
 export const STATUS_HINT: Record<string, string> = {
-  paid: 'We have your order. Once the cancel window ends it is placed with Gelato, our print partner, who print and ship it.',
-  processing: 'Your order has been placed with Gelato, our print partner, and is being prepared.',
-  printing: 'Gelato is printing your items right now.',
-  shipped: 'Gelato has shipped your parcel and it is on its way.',
+  paid: 'We have your order. Once the cancel window ends we start making it.',
+  processing: 'Your order is being prepared.',
+  printing: 'Your items are being made right now.',
+  shipped: 'Your parcel has been shipped and is on its way.',
   delivered: 'Your parcel has been delivered. Enjoy!',
   cancelled: 'This order was cancelled.',
   refunded: 'This order was refunded.',

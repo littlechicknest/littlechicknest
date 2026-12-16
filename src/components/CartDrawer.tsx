@@ -109,7 +109,7 @@ export function CartDrawer() {
             </div>
             <div className="space-y-3 border-t border-line bg-paper px-5 pt-4 pb-5">
               <div className="flex justify-between text-base font-semibold text-olive"><span>Subtotal</span><span>{money(subtotal)}</span></div>
-              <p className="text-xs text-muted">Delivery is calculated at checkout. Every item is a Gelato print-on-demand product, made and shipped by Gelato.</p>
+              <p className="text-xs text-muted">Delivery is calculated at checkout. Every item is made to order, just for you.</p>
               <button type="button" onClick={() => { close(); navigate('/checkout') }} className="btn-primary w-full"><Lock className="size-4" aria-hidden /> Checkout</button>
               <button type="button" onClick={close} className="w-full text-center text-[13px] font-medium text-olive underline-offset-2 hover:underline">Continue shopping</button>
             </div>

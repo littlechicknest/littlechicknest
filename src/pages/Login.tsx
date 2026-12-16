@@ -15,7 +15,7 @@ type Mode = 'signin' | 'signup' | 'forgot'
 /** Only allow in-app paths as redirect targets (no //evil.com). */
 const safeNext = (n: string | null) => (n && n.startsWith('/') && !n.startsWith('//') ? n : '/account')
 
-const PERKS = ['Track every order from print room to door', 'Faster checkout with your saved address', 'Leave reviews on things you’ve bought']
+const PERKS = ['Track every order to your door', 'Faster checkout with your saved address', 'Leave reviews on things you’ve bought']
 
 export default function Login() {
   const [params] = useSearchParams()

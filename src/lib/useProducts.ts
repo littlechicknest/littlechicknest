@@ -1,6 +1,6 @@
 import { availableCurrencies, setRates } from './currency'
 import { useEffect, useState, useSyncExternalStore } from 'react'
-import { asModels, asPrices, asVariants, asZones, DEFAULT_CONFIG, safeUrl, type Product, type ShopConfig } from './shop'
+import { asModels, asPrices, asVariants, asZones, DEFAULT_CONFIG, ownWords, safeUrl, type Product, type ShopConfig } from './shop'
 import { supabase } from './supabase'
 
 // shortcut: loads the whole active catalog once per page load; move to paginated RPC past ~500 products
@@ -13,7 +13,7 @@ function load(): Promise<Product[]> {
       cache = null
       throw error
     }
-    const list = (data ?? []).map((p) => ({ ...p, price: Number(p.price), prices: asPrices(p.prices), variants: asVariants(p.variants), size_guide: p.size_guide as unknown as string[][][], models: asModels(p.models) }))
+    const list = (data ?? []).map((p) => ({ ...p, description: p.description && ownWords(p.description), price: Number(p.price), prices: asPrices(p.prices), variants: asVariants(p.variants), size_guide: p.size_guide as unknown as string[][][], models: asModels(p.models) }))
     loaded.forEach((f) => f(list)) // a retry that succeeds also reaches hooks whose first load failed (e.g. the cart)
     return list
   })

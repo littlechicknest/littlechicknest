@@ -27,8 +27,8 @@ function CancelledNote({ order }: { order: Order }) {
     <div className="rounded-xl border border-line bg-cream-2/60 p-4 text-sm" role="status">
       <p className="flex items-center gap-2 font-semibold text-olive"><Undo2 className="size-4" aria-hidden /> Order cancelled{order.cancelled_at ? ` · ${formatMoment(parseTime(order.cancelled_at))}` : ''}</p>
       <p className="mt-1 text-ink/80">{refunded
-        ? <>It was never placed with Gelato. We refunded <strong>{formatOrder(order.total_amount, order.currency)}</strong> to your original payment method. Your bank can take 5–10 days to show it.</>
-        : <>It was not placed with Gelato. Your refund of <strong>{formatOrder(order.total_amount, order.currency)}</strong> is being confirmed with our payment provider and will go back to your original payment method. If you don’t see it within 10 days, please contact us.</>}</p>
+        ? <>We never started making it. We refunded <strong>{formatOrder(order.total_amount, order.currency)}</strong> to your original payment method. Your bank can take 5–10 days to show it.</>
+        : <>We did not start making it. Your refund of <strong>{formatOrder(order.total_amount, order.currency)}</strong> is being confirmed with our payment provider and will go back to your original payment method. If you don’t see it within 10 days, please contact us.</>}</p>
     </div>
   )
 }
@@ -70,18 +70,18 @@ function Held({ order, placeAt, onChanged }: { order: Order; placeAt: number; on
     <div className="rounded-xl border border-yolk/50 bg-[#fffaeb] p-4 text-sm" role="region" aria-label="Cancel window">
       <p className="flex items-center gap-2 font-semibold text-olive">
         {open ? <Clock className="size-4" aria-hidden /> : <PackageCheck className="size-4" aria-hidden />}
-        {open ? 'You can still cancel this order' : closed ? 'Placing your order with Gelato' : 'Checking the time…'}
+        {open ? 'You can still cancel this order' : closed ? 'Sending your order to be made' : 'Checking the time…'}
       </p>
 
       <p className="mt-1.5 text-ink/80">
         {closed
-          ? <>The cancel window has ended. Your order is being placed with <strong>Gelato</strong>, our print-on-demand partner, who print and ship it to you.</>
-          : <>We hold every order for a short time before it is placed with <strong>Gelato</strong>, our print-on-demand partner, who print and ship it to you. Cancel any time before then for a full refund.</>}
+          ? <>The cancel window has ended. Your order is now going to be made, just for you, and shipped.</>
+          : <>We hold every order for a short time before we start making it. Cancel any time before then for a full refund.</>}
       </p>
 
       <dl className="mt-3 grid gap-3 sm:grid-cols-2">
         <div>
-          <dt className="label-caps">{closed ? 'Cancel window ended at' : 'Will be placed with Gelato at'}</dt>
+          <dt className="label-caps">{closed ? 'Cancel window ended at' : 'We start making it at'}</dt>
           <dd className="mt-0.5 text-[15px] font-semibold text-olive">{formatMoment(placeAt)}</dd>
         </div>
         {!closed && (
@@ -100,7 +100,7 @@ function Held({ order, placeAt, onChanged }: { order: Order; placeAt: number; on
       {open && asking && (
         <div className="mt-4 rounded-lg border border-line bg-paper p-3" role="alertdialog" aria-label="Confirm cancellation">
           <p className="font-medium text-ink">Cancel this order and refund {formatOrder(order.total_amount, order.currency)}?</p>
-          <p className="mt-0.5 text-[13px] text-muted">Nothing will be printed. The refund goes back to your original payment method.</p>
+          <p className="mt-0.5 text-[13px] text-muted">Nothing will be made. The refund goes back to your original payment method.</p>
           <div className="mt-3 flex flex-wrap gap-2">
             <button type="button" onClick={cancel} disabled={busy} className="btn-primary">{busy ? 'Cancelling…' : 'Yes, cancel and refund'}</button>
             <button type="button" onClick={() => setAsking(false)} disabled={busy} className="btn-ghost">Keep my order</button>

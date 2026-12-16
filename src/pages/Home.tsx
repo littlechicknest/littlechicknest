@@ -143,7 +143,7 @@ function StoryBanner() {
 
 const WHY = [
   ['Soft', 'Made to last', 'Heavyweight cotton and tidy embroidery that gets better with every wash.'],
-  ['Less', 'Printed to order', 'Each piece is made when you order it, so there is no overstock or waste.'],
+  ['Less', 'Made to order', 'Each piece is made when you order it, so there is no overstock or waste.'],
   ['Gift', 'Easy gifting', 'Gift boxes and sets for every age, ready to wrap.'],
   ['Hi', 'Real people', 'A small family team who will help with sizing, orders and returns.'],
 ]
